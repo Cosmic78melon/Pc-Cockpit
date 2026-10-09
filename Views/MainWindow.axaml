@@ -1,0 +1,95 @@
+<Window
+    Background="{DynamicResource Primary_SideMenu_Color}"
+    Icon="/Assets/avalonia-logo.ico"
+    Title="ScreenTimeTracker"
+    d:DesignHeight="720 "
+    d:DesignWidth="1280"
+    mc:Ignorable="d"
+    x:Class="ScreenTimeTracker.Views.MainWindow"
+    x:DataType="vm:MainWindowViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:ic="using:FluentIcons.Avalonia"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:ScreenTimeTracker.ViewModels"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel />
+    </Design.DataContext>
+
+    <Grid ColumnDefinitions="0.15*, *">
+        <StackPanel
+            Grid.Column="0"
+            Orientation="Vertical"
+            Spacing="5">
+            <Border
+                Background="{DynamicResource Card_Color}"
+                CornerRadius="10"
+                Margin="7,10,7,0"
+                Padding="10">
+                <StackPanel
+                    HorizontalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="10"
+                    VerticalAlignment="Center">
+                    <Image
+                        Height="50"
+                        Name="PcIconTemp"
+                        Source="../Assets/Pc_icon.ico"
+                        Width="50" />
+                    <StackPanel Orientation="Vertical" VerticalAlignment="Center">
+                        <TextBlock
+                            FontSize="19"
+                            FontWeight="UltraBlack"
+                            Text="System" />
+                        <TextBlock
+                            FontSize="19"
+                            FontWeight="UltraBlack"
+                            Text="Cockpit" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <Separator />
+            <TextBlock Foreground="{DynamicResource SubtleGrayColor}" Text="Pc Activities" />
+            <Button
+                Command="{Binding GotoHomePageCommand}"
+                Height="44"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <ic:SymbolIcon Symbol="Grid" />
+                    <TextBlock FontSize="20" Text="DashBoard" />
+                </StackPanel>
+            </Button>
+            <Button
+                Command="{Binding GotoSettingsCommand}"
+                Height="44"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <ic:SymbolIcon Symbol="BroadActivityFeed" />
+                    <TextBlock FontSize="20" Text="My Activity" />
+                </StackPanel>
+            </Button>
+
+            <TextBlock Foreground="{DynamicResource SubtleGrayColor}" Text="Tools" />
+            <Button
+                Command="{Binding GotoSettingsCommand}"
+                Height="44"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <ic:SymbolIcon Symbol="Settings" />
+                    <TextBlock FontSize="20" Text="Settings" />
+                </StackPanel>
+            </Button>
+        </StackPanel>
+
+        <ContentControl Content="{Binding CurrentPage}" Grid.Column="1" />
+    </Grid>
+
+</Window>
