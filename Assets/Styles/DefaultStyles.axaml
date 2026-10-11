@@ -1,10 +1,65 @@
-﻿<Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+﻿<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:ic="using:FluentIcons.Avalonia"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Design.PreviewWith>
         <Border Padding="20">
-            <!-- Add Controls for Previewer Here -->
+            <Button>
+                <StackPanel>
+                    <ic:SymbolIcon Symbol="Settings" />
+                    <Label>Settings</Label>
+                </StackPanel>
+            </Button>
         </Border>
     </Design.PreviewWith>
 
-    <!-- Add Styles Here -->
+    <!--  Add Styles Here  -->
+
+    <!--  Default Button Styles  -->
+    <Style Selector="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource Primary_Button_Foreground}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Primary_Background_Color}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Height" Value="60" />
+        <Setter Property="Margin" Value="10 0 10 0" />
+        <Setter Property="Padding" Value="10 0 10 0" />
+        <Setter Property="CornerRadius" Value="7" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition Duration="0:0:0:0.09" Property="RenderTransform" />
+            </Transitions>
+        </Setter>
+        <Setter Property="RenderTransform" Value="scale(1)" />
+    </Style>
+
+    <Style Selector="Button:pointerover/template/ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Hover_Button_Background}" />
+        <Setter Property="CornerRadius" Value="10" />
+    </Style>
+    <Style Selector="Button:pointerover">
+        <Setter Property="RenderTransform" Value="scale(1.05)" />
+    </Style>
+    <Style Selector="Button:pressed">
+        <Setter Property="Opacity" Value="0.75" />
+        <Setter Property="RenderTransform" Value="scale(1)" />
+    </Style>
+
+    <Style Selector="Button.active">
+        <Setter Property="Background" Value="{DynamicResource Primary_Button_Background}" />
+    </Style>
+
+    <!--  Default StackPanel Parameters  -->
+    <Style Selector="StackPanel">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="Spacing" Value="10" />
+    </Style>
+
+    <!--  Default StackPanel Parameters  -->
+    <Style Selector="WrapPanel">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="ItemSpacing" Value="12" />
+    </Style>
 </Styles>

@@ -1,15 +1,116 @@
 ﻿<UserControl
-    Background="Red"
+    Background="{DynamicResource Primary_Background_Color}"
     d:DesignHeight="450"
-    d:DesignWidth="800"
+    d:DesignWidth="1000"
     mc:Ignorable="d"
     x:Class="ScreenTimeTracker.Views.HomePageView"
     x:DataType="vm:HomePageViewModel"
     xmlns="https://github.com/avaloniaui"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:ic="using:FluentIcons.Avalonia"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:views="clr-namespace:ScreenTimeTracker.Views"
     xmlns:vm="using:ScreenTimeTracker.ViewModels"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    Welcome to HomePage!
+    <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto, *, *, *">
+        <Border
+            Background="#2c2d2d"
+            CornerRadius="5"
+            Grid.Column="0"
+            Grid.Row="0"
+            Margin="10,10,30,0"
+            Padding="15,10,0,10">
+            <StackPanel Orientation="Vertical" Spacing="5">
+                <TextBlock FontSize="16" Text="System Dashboard" />
+                <TextBlock
+                    Foreground="Gray"
+                    Padding="2,0,00,0"
+                    Text="Welcome Back, How's your PC running today?" />
+            </StackPanel>
+        </Border>
+        <Border
+            Background="#2c2d2d"
+            CornerRadius="5"
+            Grid.Column="0"
+            Grid.Row="1"
+            Margin="10,10,30,0"
+            Padding="10,10,0,10">
+            <WrapPanel ItemSpacing="25" LineSpacing="8">
+                <!--  Inner Card  -->
+                <Border
+                    Background="#343535"
+                    BorderBrush="#404141"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="10,10">
+                    <WrapPanel>
+                        <Image Height="44" Source="/Assets/Icons/cpu.png" />
+                        <StackPanel Orientation="Vertical">
+                            <TextBlock Foreground="#9ca3af" Text="Processor" />
+                            <TextBlock
+                                FontSize="16"
+                                FontWeight="SemiBold"
+                                Foreground="#f3f4f6"
+                                Text="Intel 4th Gen i5-4670K " />
+                        </StackPanel>
+                    </WrapPanel>
+                </Border>
+                <Border
+                    Background="#343535"
+                    BorderBrush="#404141"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="10,10">
+                    <WrapPanel>
+                        <Image Height="50" Source="/Assets/Icons/gpu.png" />
+                        <StackPanel Orientation="Vertical">
+                            <TextBlock Foreground="#9ca3af" Text="GPU" />
+                            <TextBlock
+                                FontSize="16"
+                                FontWeight="SemiBold"
+                                Foreground="#f3f4f6"
+                                Text="Intel HD 4600" />
+                        </StackPanel>
+                    </WrapPanel>
+                </Border>
+                <Border
+                    Background="#343535"
+                    BorderBrush="#404141"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="10,10">
+                    <WrapPanel>
+                        <Image Height="50" Source="/Assets/Icons/os.png" />
+                        <StackPanel Orientation="Vertical">
+                            <TextBlock Foreground="#9ca3af" Text="OS Info" />
+                            <TextBlock
+                                FontSize="16"
+                                FontWeight="SemiBold"
+                                Foreground="#f3f4f6"
+                                Text="Windows 10 Pro 22H2 19045.7725 " />
+                        </StackPanel>
+                    </WrapPanel>
+                </Border>
+                <Border
+                    Background="#343535"
+                    BorderBrush="#404141"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="10,10">
+                    <WrapPanel>
+                        <ic:SymbolIcon Symbol="Clock" />
+                        <StackPanel Orientation="Vertical">
+                            <TextBlock Foreground="#9ca3af" Text="UpTime" />
+                            <TextBlock
+                                FontSize="16"
+                                FontWeight="SemiBold"
+                                Foreground="#f3f4f6"
+                                Text="1d 11h 12m 13s" />
+                        </StackPanel>
+                    </WrapPanel>
+                </Border>
+            </WrapPanel>
+        </Border>
+
+    </Grid>
 </UserControl>

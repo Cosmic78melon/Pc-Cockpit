@@ -36,7 +36,7 @@
                     <Image
                         Height="50"
                         Name="PcIconTemp"
-                        Source="../Assets/Pc_icon.ico"
+                        Source="/Assets/Icons/Pc_icon.ico"
                         Width="50" />
                     <StackPanel Orientation="Vertical" VerticalAlignment="Center">
                         <TextBlock
@@ -51,38 +51,38 @@
                 </StackPanel>
             </Border>
             <Separator />
-            <TextBlock Foreground="{DynamicResource SubtleGrayColor}" Text="Pc Activities" />
+            <TextBlock
+                Foreground="{DynamicResource SubtleGrayColor}"
+                Margin="7"
+                Text="Pc Activities" />
             <Button
+                Classes.active="{Binding HomePageIsActive}"
                 Command="{Binding GotoHomePageCommand}"
-                Height="44"
-                HorizontalAlignment="Stretch"
-                HorizontalContentAlignment="Center"
-                VerticalContentAlignment="Center">
-                <StackPanel Orientation="Horizontal" Spacing="10">
+                HorizontalAlignment="Stretch">
+                <StackPanel>
                     <ic:SymbolIcon Symbol="Grid" />
                     <TextBlock FontSize="20" Text="DashBoard" />
                 </StackPanel>
             </Button>
             <Button
-                Command="{Binding GotoSettingsCommand}"
-                Height="44"
-                HorizontalAlignment="Stretch"
-                HorizontalContentAlignment="Center"
-                VerticalContentAlignment="Center">
-                <StackPanel Orientation="Horizontal" Spacing="10">
+                Classes.active="{Binding ActivityPageIsActive}"
+                Command="{Binding GotoActivityPageCommand}"
+                HorizontalAlignment="Stretch">
+                <StackPanel>
                     <ic:SymbolIcon Symbol="BroadActivityFeed" />
                     <TextBlock FontSize="20" Text="My Activity" />
                 </StackPanel>
             </Button>
 
-            <TextBlock Foreground="{DynamicResource SubtleGrayColor}" Text="Tools" />
+            <TextBlock
+                Foreground="{DynamicResource SubtleGrayColor}"
+                Margin="7"
+                Text="Tools" />
             <Button
+                Classes.active="{Binding SettingsPageIsActive}"
                 Command="{Binding GotoSettingsCommand}"
-                Height="44"
-                HorizontalAlignment="Stretch"
-                HorizontalContentAlignment="Center"
-                VerticalContentAlignment="Center">
-                <StackPanel Orientation="Horizontal" Spacing="10">
+                HorizontalAlignment="Stretch">
+                <StackPanel>
                     <ic:SymbolIcon Symbol="Settings" />
                     <TextBlock FontSize="20" Text="Settings" />
                 </StackPanel>

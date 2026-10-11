@@ -1,0 +1,14 @@
+﻿<UserControl
+    Background="{DynamicResource Primary_Background_Color}"
+    d:DesignHeight="450"
+    d:DesignWidth="800"
+    mc:Ignorable="d"
+    x:Class="ScreenTimeTracker.Views.ActivityPageView"
+    x:DataType="vm:ActivityPageViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:ScreenTimeTracker.ViewModels"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    Welcome to Avalonia!
+</UserControl>

@@ -5,10 +5,21 @@ namespace ScreenTimeTracker.ViewModels;
 
 public partial class MainWindowViewModel : ViewModelBase
 {
-
+    
+    // * View Models
     [ObservableProperty] private HomePageViewModel _homePageViewModel = new();
+    [ObservableProperty] private ActivityPageViewModel _activityPageViewModel = new();
     [ObservableProperty] private SettingsPageViewModel _settingsPageViewModel = new();
-    [ObservableProperty] public ViewModelBase _currentPage;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HomePageIsActive))]
+    [NotifyPropertyChangedFor(nameof(ActivityPageIsActive))]
+    [NotifyPropertyChangedFor(nameof(SettingsPageIsActive))]
+    public ViewModelBase _currentPage;
+    
+    // Active Status
+        public bool HomePageIsActive => CurrentPage == _homePageViewModel;
+        public bool ActivityPageIsActive => CurrentPage == _activityPageViewModel;
+        public bool SettingsPageIsActive => CurrentPage == _settingsPageViewModel;
 
     public MainWindowViewModel()
     {
@@ -19,6 +30,12 @@ public partial class MainWindowViewModel : ViewModelBase
     void GotoHomePage()
     {
         CurrentPage = HomePageViewModel;
+    }
+
+    [RelayCommand]
+    void GotoActivityPage()
+    {
+        CurrentPage = ActivityPageViewModel;
     }
 
     [RelayCommand]
