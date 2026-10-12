@@ -14,12 +14,9 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto, *, *, *">
         <Border
-            Background="#2c2d2d"
-            CornerRadius="5"
+            Classes="SystemTitles"
             Grid.Column="0"
-            Grid.Row="0"
-            Margin="10,10,30,0"
-            Padding="15,10,0,10">
+            Grid.Row="0">
             <StackPanel Orientation="Vertical" Spacing="5">
                 <TextBlock FontSize="16" Text="System Dashboard" />
                 <TextBlock
@@ -29,78 +26,91 @@
             </StackPanel>
         </Border>
         <Border
-            Background="#2c2d2d"
-            CornerRadius="5"
+            Classes="SystemTitles"
             Grid.Column="0"
             Grid.Row="1"
-            Margin="10,10,30,0"
             Padding="10,10,0,10">
-            <WrapPanel ItemSpacing="25" LineSpacing="8">
+            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="20">
                 <!--  Inner Card  -->
-                <Border
-                    Background="#343535"
-                    BorderBrush="#404141"
-                    BorderThickness="1"
-                    CornerRadius="10"
-                    Padding="10,10">
-                    <WrapPanel>
-                        <Image Height="44" Source="/Assets/Icons/cpu.png" />
-                        <StackPanel Orientation="Vertical">
-                            <TextBlock Foreground="#9ca3af" Text="Processor" />
+                <Border Classes="SystemOverviewInnerBorders" Grid.Column="0">
+                    <RelativePanel>
+                        <Image
+                            Name="CpuIcon"
+                            RelativePanel.AlignLeftWithPanel="True"
+                            RelativePanel.AlignVerticalCenterWithPanel="True"
+                            Source="/Assets/Icons/cpu.png" />
+                        <StackPanel
+                            Orientation="Vertical"
+                            RelativePanel.AlignHorizontalCenterWithPanel="True"
+                            RelativePanel.AlignVerticalCenterWithPanel="True"
+                            RelativePanel.RightOf="CpuIcon">
+                            <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Processor" />
                             <TextBlock
                                 FontSize="16"
                                 FontWeight="SemiBold"
                                 Foreground="#f3f4f6"
-                                Text="Intel 4th Gen i5-4670K " />
+                                Text="Intel 4th Gen i5-4670K"
+                                TextWrapping="WrapWithOverflow" />
                         </StackPanel>
-                    </WrapPanel>
+                    </RelativePanel>
                 </Border>
-                <Border
-                    Background="#343535"
-                    BorderBrush="#404141"
-                    BorderThickness="1"
-                    CornerRadius="10"
-                    Padding="10,10">
-                    <WrapPanel>
-                        <Image Height="50" Source="/Assets/Icons/gpu.png" />
-                        <StackPanel Orientation="Vertical">
-                            <TextBlock Foreground="#9ca3af" Text="GPU" />
+                <Border Classes="SystemOverviewInnerBorders" Grid.Column="1">
+                    <RelativePanel>
+                        <Image
+                            Name="GpuIcon"
+                            RelativePanel.AlignLeftWithPanel="True"
+                            RelativePanel.AlignVerticalCenterWithPanel="True"
+                            Source="/Assets/Icons/gpu.png" />
+                        <StackPanel
+                            Orientation="Vertical"
+                            RelativePanel.AlignHorizontalCenterWithPanel="True"
+                            RelativePanel.AlignVerticalCenterWithPanel="True"
+                            RelativePanel.RightOf="GpuIcon">
+                            <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="GPU" />
                             <TextBlock
                                 FontSize="16"
                                 FontWeight="SemiBold"
                                 Foreground="#f3f4f6"
-                                Text="Intel HD 4600" />
+                                Text="Intel HD 4600"
+                                TextWrapping="WrapWithOverflow" />
                         </StackPanel>
-                    </WrapPanel>
+                    </RelativePanel>
                 </Border>
-                <Border
-                    Background="#343535"
-                    BorderBrush="#404141"
-                    BorderThickness="1"
-                    CornerRadius="10"
-                    Padding="10,10">
-                    <WrapPanel>
-                        <Image Height="50" Source="/Assets/Icons/os.png" />
-                        <StackPanel Orientation="Vertical">
-                            <TextBlock Foreground="#9ca3af" Text="OS Info" />
+                <Border Classes="SystemOverviewInnerBorders" Grid.Column="2">
+                    <RelativePanel>
+                        <Image
+                            Height="42"
+                            Name="OsIcon"
+                            RelativePanel.AlignLeftWithPanel="True"
+                            RelativePanel.AlignVerticalCenterWithPanel="True"
+                            Source="/Assets/Icons/os.png" />
+
+                        <StackPanel
+                            Margin="10,0,0,0"
+                            Orientation="Vertical"
+                            RelativePanel.AlignVerticalCenterWithPanel="True"
+                            RelativePanel.RightOf="OsIcon">
+
+                            <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="OS Info" />
+
                             <TextBlock
                                 FontSize="16"
                                 FontWeight="SemiBold"
                                 Foreground="#f3f4f6"
-                                Text="Windows 10 Pro 22H2 19045.7725 " />
+                                Text="Windows 10 Pro 22H2 19045.7725"
+                                TextWrapping="Wrap" />
+
                         </StackPanel>
-                    </WrapPanel>
+                    </RelativePanel>
                 </Border>
                 <Border
-                    Background="#343535"
-                    BorderBrush="#404141"
-                    BorderThickness="1"
-                    CornerRadius="10"
-                    Padding="10,10">
+                    Classes="SystemOverviewInnerBorders"
+                    Grid.Column="3"
+                    Margin="0,0,10,00">
                     <WrapPanel>
                         <ic:SymbolIcon Symbol="Clock" />
                         <StackPanel Orientation="Vertical">
-                            <TextBlock Foreground="#9ca3af" Text="UpTime" />
+                            <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="UpTime" />
                             <TextBlock
                                 FontSize="16"
                                 FontWeight="SemiBold"
@@ -109,8 +119,92 @@
                         </StackPanel>
                     </WrapPanel>
                 </Border>
-            </WrapPanel>
+            </Grid>
         </Border>
 
+        <Grid
+            ColumnDefinitions="*,*,*"
+            Grid.Column="0"
+            Grid.Row="2"
+            RowDefinitions="*,*">
+            <Border
+                Classes="SystemTitles"
+                Grid.Column="0"
+                Grid.Row="0">
+
+                <Grid RowDefinitions="*,*,*" RowSpacing="10">
+                    <Grid
+                        ColumnDefinitions="Auto,*"
+                        ColumnSpacing="10"
+                        Grid.Row="0">
+                        <Image
+                            Grid.Column="0"
+                            Height="44"
+                            Name="CpuIcon2"
+                            Source="../Assets/Icons/cpu.png"
+                            VerticalAlignment="Center"
+                            Width="44" />
+                        <StackPanel
+                            Grid.Column="1"
+                            Orientation="Vertical"
+                            VerticalAlignment="Center">
+                            <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Processor" />
+                            <TextBlock
+                                Foreground="White"
+                                Text="Intel 4th Gen i5-4670K"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                    <Separator Grid.Row="1" HorizontalAlignment="Stretch" />
+                    <Grid
+                        ColumnDefinitions="*,*"
+                        ColumnSpacing="12"
+                        Grid.Row="2">
+                        <StackPanel Grid.Column="0" Spacing="6">
+                            <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Temperature" />
+                            <Slider
+                                Maximum="200"
+                                Minimum="0"
+                                Value="50" />
+                            <TextBlock Text="50°C" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="6">
+                            <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Utilization" />
+                            <Slider
+                                Maximum="100"
+                                Minimum="0"
+                                Value="73" />
+                            <TextBlock Text="73%" />
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <Border
+                Classes="SystemTitles"
+                Grid.Column="1"
+                Grid.Row="0" />
+
+            <Border
+                Classes="SystemTitles"
+                Grid.Column="2"
+                Grid.Row="0" />
+
+            <Border
+                Classes="SystemTitles"
+                Grid.Column="0"
+                Grid.Row="1" />
+
+            <Border
+                Classes="SystemTitles"
+                Grid.Column="1"
+                Grid.Row="1" />
+
+            <Border
+                Classes="SystemTitles"
+                Grid.Column="2"
+                Grid.Row="1" />
+
+        </Grid>
     </Grid>
 </UserControl>

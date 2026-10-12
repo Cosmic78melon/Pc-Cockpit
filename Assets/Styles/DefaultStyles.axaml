@@ -62,4 +62,25 @@
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="ItemSpacing" Value="12" />
     </Style>
+
+    <Style Selector="Border.SystemOverviewInnerBorders">
+        <Setter Property="Background" Value="#343535" />
+        <Setter Property="BorderBrush" Value="#404141" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="10 10" />
+    </Style>
+
+    <Style Selector="Border.SystemTitles">
+        <Setter Property="Background" Value="{DynamicResource Card_Color}" />
+        <Setter Property="CornerRadius" Value="5" />
+        <Setter Property="Margin" Value="10,10,30,0" />
+        <Setter Property="Padding" Value="15,10,0,10" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <Style Selector="Image">
+        <Setter Property="MinHeight" Value="35" />
+        <Setter Property="MaxHeight" Value="45" />
+    </Style>
 </Styles>

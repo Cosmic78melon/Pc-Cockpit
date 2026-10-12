@@ -24,9 +24,9 @@
         <SolidColorBrush x:Key="SubtleGrayColor">Gray</SolidColorBrush>
         <SolidColorBrush x:Key="Primary_Button_Foreground">White</SolidColorBrush>
         <SolidColorBrush x:Key="Hover_Button_Background">#eb4100</SolidColorBrush>
-        <SolidColorBrush x:Key="Card_Color">#140f0a</SolidColorBrush>
+        <SolidColorBrush x:Key="Card_Color">#2c2d2d</SolidColorBrush>
         <SolidColorBrush x:Key="CheckBox_Color">#ff8b4d</SolidColorBrush>
         <SolidColorBrush x:Key="ContextMenuBG">#291e14</SolidColorBrush>
-
+        <SolidColorBrush x:Key="LightGrayColor">#9ca3af</SolidColorBrush>
     </Application.Resources>
 </Application>
