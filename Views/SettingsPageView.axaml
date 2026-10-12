@@ -1,5 +1,5 @@
 ﻿<UserControl
-    Background="{DynamicResource Primary_Background_Color}"
+    Background="White"
     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d"
@@ -7,8 +7,30 @@
     x:DataType="vm:SettingsPageViewModel"
     xmlns="https://github.com/avaloniaui"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:vm="using:ScreenTimeTracker.ViewModels"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    Welcome to Settings page!
+    <lvc:PieChart
+        InitialRotation="-180"
+        MaxAngle="180"
+        MaxValue="100"
+        MinValue="0">
+
+        <lvc:PieChart.Series>
+
+            <lvc:XamlGaugeSeries
+                DataLabelsPosition="ChartCenter"
+                DataLabelsSize="50"
+                Fill="{lvc:SolidColorPaint Color='#9ACD32'}"
+                GaugeValue="{Binding Value}"
+                InnerRadius="80"
+                ShowDataLabels="True" />
+
+            <!--  The background series is used to style the gauge background.  -->
+            <lvc:XamlGaugeBackgroundSeries Fill="{lvc:SolidColorPaint Color='#5A64B5F6'}" InnerRadius="75" />
+
+        </lvc:PieChart.Series>
+
+    </lvc:PieChart>
 </UserControl>

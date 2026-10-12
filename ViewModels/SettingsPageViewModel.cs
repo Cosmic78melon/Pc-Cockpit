@@ -2,5 +2,5 @@
 
 public class SettingsPageViewModel: ViewModelBase
 {
-    public string Greeting { get; } = "Welcome to Avalonia!";
+    public int Value { get; } = 30;
 }

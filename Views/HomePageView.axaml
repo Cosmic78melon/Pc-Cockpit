@@ -1,6 +1,6 @@
 ﻿<UserControl
     Background="{DynamicResource Primary_Background_Color}"
-    d:DesignHeight="450"
+    d:DesignHeight="600"
     d:DesignWidth="1000"
     mc:Ignorable="d"
     x:Class="ScreenTimeTracker.Views.HomePageView"
@@ -8,8 +8,8 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:ic="using:FluentIcons.Avalonia"
+    xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:views="clr-namespace:ScreenTimeTracker.Views"
     xmlns:vm="using:ScreenTimeTracker.ViewModels"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto, *, *, *">
@@ -108,7 +108,7 @@
                     Grid.Column="3"
                     Margin="0,0,10,00">
                     <WrapPanel>
-                        <ic:SymbolIcon Symbol="Clock" />
+                        <ic:SymbolIcon FontSize="32" Symbol="Clock" />
                         <StackPanel Orientation="Vertical">
                             <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="UpTime" />
                             <TextBlock
@@ -123,15 +123,14 @@
         </Border>
 
         <Grid
-            ColumnDefinitions="*,*,*"
+            ColumnDefinitions="Auto,Auto,Auto"
             Grid.Column="0"
             Grid.Row="2"
-            RowDefinitions="*,*">
+            RowDefinitions="Auto,Auto">
             <Border
                 Classes="SystemTitles"
                 Grid.Column="0"
                 Grid.Row="0">
-
                 <Grid RowDefinitions="*,*,*" RowSpacing="10">
                     <Grid
                         ColumnDefinitions="Auto,*"
@@ -160,21 +159,58 @@
                         ColumnDefinitions="*,*"
                         ColumnSpacing="12"
                         Grid.Row="2">
-                        <StackPanel Grid.Column="0" Spacing="6">
+                        <StackPanel
+                            Grid.Column="0"
+                            HorizontalAlignment="Center"
+                            Orientation="Vertical"
+                            Spacing="6"
+                            VerticalAlignment="Center">
                             <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Temperature" />
-                            <Slider
-                                Maximum="200"
-                                Minimum="0"
-                                Value="50" />
-                            <TextBlock Text="50°C" />
+                            <lvc:PieChart
+                                Height="220"
+                                InitialRotation="-225"
+                                MaxAngle="270"
+                                MaxValue="100"
+                                MinValue="0"
+                                Width="220">
+                                <lvc:PieChart.Series>
+                                    <lvc:XamlGaugeSeries
+                                        DataLabelsPosition="ChartCenter"
+                                        DataLabelsSize="50"
+                                        Fill="{lvc:SolidColorPaint Color='#9ACD32'}"
+                                        GaugeValue="{Binding Value}"
+                                        InnerRadius="74"
+                                        ShowDataLabels="True" />
+                                    <lvc:XamlGaugeBackgroundSeries Fill="{lvc:SolidColorPaint Color='#5A64B5F6'}" InnerRadius="75" />
+                                </lvc:PieChart.Series>
+                            </lvc:PieChart>
                         </StackPanel>
-                        <StackPanel Grid.Column="1" Spacing="6">
+                        <StackPanel
+                            Grid.Column="1"
+                            HorizontalAlignment="Center"
+                            Margin="0,0,12,0"
+                            Orientation="Vertical"
+                            Spacing="6"
+                            VerticalAlignment="Center">
                             <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Utilization" />
-                            <Slider
-                                Maximum="100"
-                                Minimum="0"
-                                Value="73" />
-                            <TextBlock Text="73%" />
+                            <lvc:PieChart
+                                Height="220"
+                                InitialRotation="-225"
+                                MaxAngle="270"
+                                MaxValue="100"
+                                MinValue="0"
+                                Width="220">
+                                <lvc:PieChart.Series>
+                                    <lvc:XamlGaugeSeries
+                                        DataLabelsPosition="ChartCenter"
+                                        DataLabelsSize="50"
+                                        Fill="{lvc:SolidColorPaint Color='#9ACD32'}"
+                                        GaugeValue="{Binding Value}"
+                                        InnerRadius="74"
+                                        ShowDataLabels="True" />
+                                    <lvc:XamlGaugeBackgroundSeries Fill="{lvc:SolidColorPaint Color='#5A64B5F6'}" InnerRadius="75" />
+                                </lvc:PieChart.Series>
+                            </lvc:PieChart>
                         </StackPanel>
                     </Grid>
                 </Grid>
@@ -183,12 +219,140 @@
             <Border
                 Classes="SystemTitles"
                 Grid.Column="1"
-                Grid.Row="0" />
+                Grid.Row="0">
+                <Grid RowDefinitions="*,*,*" RowSpacing="10">
+                    <Grid
+                        ColumnDefinitions="Auto,*"
+                        ColumnSpacing="10"
+                        Grid.Row="0">
+                        <Image
+                            Grid.Column="0"
+                            Height="44"
+                            Name="GpuIcon2"
+                            Source="../Assets/Icons/gpu.png"
+                            VerticalAlignment="Center"
+                            Width="44" />
+                        <StackPanel
+                            Grid.Column="1"
+                            Orientation="Vertical"
+                            VerticalAlignment="Center">
+                            <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="GPU" />
+                            <TextBlock
+                                Foreground="White"
+                                Text="Intel HD 4600"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                    <Separator Grid.Row="1" HorizontalAlignment="Stretch" />
+                    <Grid
+                        ColumnDefinitions="*,*"
+                        ColumnSpacing="12"
+                        Grid.Row="2">
+                        <StackPanel
+                            Grid.Column="0"
+                            HorizontalAlignment="Center"
+                            Orientation="Vertical"
+                            Spacing="6"
+                            VerticalAlignment="Center">
+                            <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Temperature" />
+                            <lvc:PieChart
+                                Height="220"
+                                InitialRotation="-225"
+                                MaxAngle="270"
+                                MaxValue="100"
+                                MinValue="0"
+                                Width="220">
+                                <lvc:PieChart.Series>
+                                    <lvc:XamlGaugeSeries
+                                        DataLabelsPosition="ChartCenter"
+                                        DataLabelsSize="50"
+                                        Fill="{lvc:SolidColorPaint Color='#9ACD32'}"
+                                        GaugeValue="{Binding Value}"
+                                        InnerRadius="74"
+                                        ShowDataLabels="True" />
+                                    <lvc:XamlGaugeBackgroundSeries Fill="{lvc:SolidColorPaint Color='#5A64B5F6'}" InnerRadius="75" />
+                                </lvc:PieChart.Series>
+                            </lvc:PieChart>
+                        </StackPanel>
+                        <StackPanel
+                            Grid.Column="1"
+                            HorizontalAlignment="Center"
+                            Margin="0,0,12,0"
+                            Orientation="Vertical"
+                            Spacing="6"
+                            VerticalAlignment="Center">
+                            <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Utilization" />
+                            <lvc:PieChart
+                                Height="220"
+                                InitialRotation="-225"
+                                MaxAngle="270"
+                                MaxValue="100"
+                                MinValue="0"
+                                Width="220">
+                                <lvc:PieChart.Series>
+                                    <lvc:XamlGaugeSeries
+                                        DataLabelsPosition="ChartCenter"
+                                        DataLabelsSize="50"
+                                        Fill="{lvc:SolidColorPaint Color='#9ACD32'}"
+                                        GaugeValue="{Binding Value}"
+                                        InnerRadius="74"
+                                        ShowDataLabels="True" />
+                                    <lvc:XamlGaugeBackgroundSeries Fill="{lvc:SolidColorPaint Color='#5A64B5F6'}" InnerRadius="75" />
+                                </lvc:PieChart.Series>
+                            </lvc:PieChart>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
 
             <Border
                 Classes="SystemTitles"
                 Grid.Column="2"
-                Grid.Row="0" />
+                Grid.Row="0">
+                <Grid RowDefinitions="*,*,*" RowSpacing="5">
+                    <Grid
+                        ColumnDefinitions="Auto,*"
+                        ColumnSpacing="10"
+                        Grid.Row="0">
+                        <Image
+                            Grid.Column="0"
+                            Height="44"
+                            Name="SystemLoadIcon"
+                            Source="../Assets/Icons/system.png"
+                            VerticalAlignment="Center"
+                            Width="44" />
+                        <StackPanel
+                            Grid.Column="1"
+                            Orientation="Vertical"
+                            VerticalAlignment="Center">
+                            <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="System Load" />
+                            <TextBlock
+                                Foreground="White"
+                                Text="Windows 10 Pro 22H2 19045.7725"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                    <Separator Grid.Row="1" HorizontalAlignment="Stretch" />
+                    <StackPanel
+                        Grid.Column="0"
+                        Grid.Row="2"
+                        HorizontalAlignment="Center"
+                        Orientation="Vertical"
+                        Spacing="6"
+                        VerticalAlignment="Center">
+                        <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Temperature" />
+                        <lvc:CartesianChart Width="100">
+                            <lvc:CartesianChart.Series>
+                                <lvc:XamlLineSeries
+                                    Fill="{x:Null}"
+                                    GeometrySize="0"
+                                    LineSmoothness="1"
+                                    Values="{Binding Values2}" />
+                            </lvc:CartesianChart.Series>
+                        </lvc:CartesianChart>
+                    </StackPanel>
+                </Grid>
+            </Border>
 
             <Border
                 Classes="SystemTitles"
