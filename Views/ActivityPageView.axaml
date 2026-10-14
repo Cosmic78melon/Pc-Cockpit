@@ -13,13 +13,132 @@
     xmlns:vm="using:ScreenTimeTracker.ViewModels"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-        <Grid ColumnDefinitions="*, *" RowDefinitions="Auto, Auto, Auto, Auto">
+        <Grid
+            ColumnDefinitions="*, *"
+            HorizontalAlignment="Stretch"
+            RowDefinitions="Auto, Auto, Auto, Auto">
+
+            <Border
+                BorderThickness="1"
+                Classes="SystemTitles"
+                Grid.Column="0"
+                Grid.ColumnSpan="2"
+                Grid.Row="0">
+                <StackPanel Orientation="Vertical" Spacing="5">
+                    <TextBlock FontSize="16" Text="My Activity" />
+                    <TextBlock
+                        Foreground="Gray"
+                        Padding="2,0,0,0"
+                        Text="Track your digital footprint" />
+                </StackPanel>
+            </Border>
+            <TextBlock
+                Foreground="DimGray"
+                Grid.Column="0"
+                Grid.ColumnSpan="2"
+                Grid.Row="1"
+                Margin="10,10,0,0">
+                System Summary
+            </TextBlock>
             <Border
                 Classes="SystemTitles"
                 Grid.Column="0"
-                Grid.Row="0"
+                Grid.ColumnSpan="2"
+                Grid.Row="2"
+                HorizontalAlignment="Stretch">
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="20">
+                    <!--  Inner Card  -->
+                    <Border
+                        Classes="SystemOverviewInnerBorders"
+                        Grid.Column="0"
+                        HorizontalAlignment="Stretch">
+                        <!--  Use a simple Grid instead of RelativePanel for reliable text wrapping  -->
+                        <Grid HorizontalAlignment="Center" RowDefinitions="*,*">
+                            <TextBlock
+                                Foreground="{DynamicResource LightGrayColor}"
+                                Grid.Row="0"
+                                Text="Total App Opened" />
+
+                            <TextBlock
+                                FontSize="16"
+                                FontWeight="SemiBold"
+                                Foreground="#f3f4f6"
+                                Grid.Row="1"
+                                Text="5"
+                                TextWrapping="Wrap" />
+                        </Grid>
+                    </Border>
+                    <Border
+                        Classes="SystemOverviewInnerBorders"
+                        Grid.Column="1"
+                        HorizontalAlignment="Stretch">
+                        <!--  Use a simple Grid instead of RelativePanel for reliable text wrapping  -->
+                        <Grid HorizontalAlignment="Center" RowDefinitions="*,*">
+                            <TextBlock
+                                Foreground="{DynamicResource LightGrayColor}"
+                                Grid.Row="0"
+                                Text="Total Time" />
+
+                            <TextBlock
+                                FontSize="16"
+                                FontWeight="SemiBold"
+                                Foreground="#f3f4f6"
+                                Grid.Row="1"
+                                Text="5h 12m"
+                                TextWrapping="Wrap" />
+                        </Grid>
+                    </Border>
+                    <Border
+                        Classes="SystemOverviewInnerBorders"
+                        Grid.Column="2"
+                        HorizontalAlignment="Stretch">
+                        <!--  Use a simple Grid instead of RelativePanel for reliable text wrapping  -->
+                        <Grid HorizontalAlignment="Center" RowDefinitions="*,*">
+                            <TextBlock
+                                Foreground="{DynamicResource LightGrayColor}"
+                                Grid.Row="0"
+                                Text="Peak Usage App and Time" />
+
+                            <TextBlock
+                                FontSize="16"
+                                FontWeight="SemiBold"
+                                Foreground="#f3f4f6"
+                                Grid.Row="1"
+                                Text="Brave: 12D 12h 12M 12S"
+                                TextWrapping="Wrap" />
+                        </Grid>
+                    </Border>
+                    <Border
+                        Classes="SystemOverviewInnerBorders"
+                        Grid.Column="3"
+                        HorizontalAlignment="Stretch"
+                        Margin="0,0,30,0">
+                        <!--  Use a simple Grid instead of RelativePanel for reliable text wrapping  -->
+                        <Grid HorizontalAlignment="Center" RowDefinitions="*,*">
+                            <TextBlock
+                                Foreground="{DynamicResource LightGrayColor}"
+                                Grid.Row="0"
+                                Text="Total Notification" />
+
+                            <TextBlock
+                                FontSize="16"
+                                FontWeight="SemiBold"
+                                Foreground="#f3f4f6"
+                                Grid.Row="1"
+                                Text="5"
+                                TextWrapping="Wrap" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!--  Left Border assigned to Column 0  -->
+            <Border
+                Classes="SystemTitles"
+                Grid.Column="0"
+                Grid.Row="3"
                 HorizontalAlignment="Stretch"
-                MaxWidth="400">
+                VerticalAlignment="Stretch">
                 <Grid RowDefinitions="*,*,*" RowSpacing="5">
                     <Grid
                         ColumnDefinitions="Auto,*"
@@ -50,12 +169,10 @@
                         Orientation="Vertical"
                         Spacing="6"
                         VerticalAlignment="Stretch">
-                        <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Activity TIme" />
+                        <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Activity Time" />
                         <lvc:PieChart
-                            MaxHeight="320"
-                            MaxWidth="300"
-                            MinHeight="220"
-                            MinWidth="220"
+                            Height="300"
+                            HorizontalAlignment="Stretch"
                             SeriesSource="{Binding Datas}">
                             <lvc:PieChart.SeriesTemplate>
                                 <DataTemplate x:DataType="vm:PiesData">
@@ -70,12 +187,13 @@
                     </StackPanel>
                 </Grid>
             </Border>
+            <!--  Right Border assigned to Column 1  -->
             <Border
                 Classes="SystemTitles"
                 Grid.Column="1"
-                Grid.Row="0"
+                Grid.Row="3"
                 HorizontalAlignment="Stretch"
-                MaxWidth="400">
+                VerticalAlignment="Stretch">
                 <Grid RowDefinitions="*,*,*" RowSpacing="5">
                     <Grid
                         ColumnDefinitions="Auto,*"
@@ -107,7 +225,7 @@
                         Spacing="6"
                         VerticalAlignment="Stretch">
                         <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Based On Time" />
-                        <lvc:CartesianChart Height="300" Width="300">
+                        <lvc:CartesianChart Height="300" HorizontalAlignment="Stretch">
                             <lvc:CartesianChart.Series>
                                 <lvc:XamlColumnSeries
                                     Fill="{lvc:SolidColorPaint Color='#32b4b4b4'}"
@@ -116,15 +234,15 @@
                                     Values="{Binding Values1}" />
                                 <lvc:XamlColumnSeries IgnoresBarPosition="True" Values="{Binding Values2}" />
                             </lvc:CartesianChart.Series>
-
                             <lvc:CartesianChart.YAxes>
                                 <lvc:XamlAxis MaxLimit="10" MinLimit="0" />
                             </lvc:CartesianChart.YAxes>
-
                         </lvc:CartesianChart>
                     </StackPanel>
                 </Grid>
             </Border>
+
+
         </Grid>
     </ScrollViewer>
 </UserControl>
