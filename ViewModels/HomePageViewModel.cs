@@ -27,7 +27,7 @@ public class HomePageViewModel: ViewModelBase
     
     // ? For Pie Chart
     public PieData[] Data { get; set; } = [
-        new("Mary", 10),
+        new("Mary", 80),
         new("John", 20),
         new("Alice", 30),
         new("Bob", 40),

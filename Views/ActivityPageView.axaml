@@ -13,14 +13,14 @@
     xmlns:vm="using:ScreenTimeTracker.ViewModels"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-        <Grid ColumnDefinitions="*, *" RowDefinitions="Auto, Auto, *, *">
+        <Grid ColumnDefinitions="*, *" RowDefinitions="Auto, Auto, Auto, Auto">
             <Border
                 Classes="SystemTitles"
                 Grid.Column="0"
                 Grid.Row="0"
                 HorizontalAlignment="Stretch"
-                Margin="10,10,0,0">
-                <Grid RowDefinitions="*,*,*" RowSpacing="10">
+                MaxWidth="400">
+                <Grid RowDefinitions="*,*,*" RowSpacing="5">
                     <Grid
                         ColumnDefinitions="Auto,*"
                         ColumnSpacing="10"
@@ -28,51 +28,101 @@
                         <Image
                             Grid.Column="0"
                             Height="44"
-                            Source="../Assets/Icons/cpu.png"
+                            Source="../Assets/Icons/system.png"
                             VerticalAlignment="Center"
                             Width="44" />
                         <StackPanel
                             Grid.Column="1"
                             Orientation="Vertical"
                             VerticalAlignment="Center">
-                            <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Usage" />
+                            <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Average App Usage" />
                             <TextBlock
                                 Foreground="White"
-                                Text="Intel 4th Gen i5-4670K"
+                                Text="Windows 10 Pro 22H2 19045.7725"
                                 TextWrapping="Wrap" />
                         </StackPanel>
                     </Grid>
                     <Separator Grid.Row="1" HorizontalAlignment="Stretch" />
+                    <StackPanel
+                        Grid.Column="0"
+                        Grid.Row="2"
+                        HorizontalAlignment="Stretch"
+                        Orientation="Vertical"
+                        Spacing="6"
+                        VerticalAlignment="Stretch">
+                        <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Activity TIme" />
+                        <lvc:PieChart
+                            MaxHeight="320"
+                            MaxWidth="300"
+                            MinHeight="220"
+                            MinWidth="220"
+                            SeriesSource="{Binding Datas}">
+                            <lvc:PieChart.SeriesTemplate>
+                                <DataTemplate x:DataType="vm:PiesData">
+                                    <lvc:XamlPieSeries
+                                        DataLabelsFormatter="{Binding Formatter}"
+                                        SeriesName="{Binding Name}"
+                                        ShowDataLabels="True"
+                                        Values="{Binding Values}" />
+                                </DataTemplate>
+                            </lvc:PieChart.SeriesTemplate>
+                        </lvc:PieChart>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <Border
+                Classes="SystemTitles"
+                Grid.Column="1"
+                Grid.Row="0"
+                HorizontalAlignment="Stretch"
+                MaxWidth="400">
+                <Grid RowDefinitions="*,*,*" RowSpacing="5">
                     <Grid
-                        ColumnDefinitions="*"
-                        ColumnSpacing="12"
-                        Grid.Row="2">
-                        <StackPanel
+                        ColumnDefinitions="Auto,*"
+                        ColumnSpacing="10"
+                        Grid.Row="0">
+                        <Image
                             Grid.Column="0"
-                            HorizontalAlignment="Center"
+                            Height="44"
+                            Source="../Assets/Icons/system.png"
+                            VerticalAlignment="Center"
+                            Width="44" />
+                        <StackPanel
+                            Grid.Column="1"
                             Orientation="Vertical"
-                            Spacing="6"
                             VerticalAlignment="Center">
-                            <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="App Opened" />
-                            <lvc:PieChart
-                                MaxHeight="320"
-                                MaxWidth="500"
-                                MinHeight="220"
-                                MinWidth="220"
-                                SeriesSource="{Binding Data}">
-                                <lvc:PieChart.SeriesTemplate>
-                                    <DataTemplate x:DataType="vm:PieData">
-                                        <lvc:XamlPieSeries
-                                            DataLabelsFormatter="{Binding Formatter}"
-                                            MaxRadialColumnWidth="60"
-                                            SeriesName="{Binding Name}"
-                                            ShowDataLabels="True"
-                                            Values="{Binding Values}" />
-                                    </DataTemplate>
-                                </lvc:PieChart.SeriesTemplate>
-                            </lvc:PieChart>
+                            <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Top 5 Most used Apps" />
+                            <TextBlock
+                                Foreground="White"
+                                Text="Windows 10 Pro 22H2 19045.7725"
+                                TextWrapping="Wrap" />
                         </StackPanel>
                     </Grid>
+                    <Separator Grid.Row="1" HorizontalAlignment="Stretch" />
+                    <StackPanel
+                        Grid.Column="0"
+                        Grid.Row="2"
+                        HorizontalAlignment="Stretch"
+                        Orientation="Vertical"
+                        Spacing="6"
+                        VerticalAlignment="Stretch">
+                        <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Based On Time" />
+                        <lvc:CartesianChart Height="300" Width="300">
+                            <lvc:CartesianChart.Series>
+                                <lvc:XamlColumnSeries
+                                    Fill="{lvc:SolidColorPaint Color='#32b4b4b4'}"
+                                    IgnoresBarPosition="True"
+                                    IsHoverable="False"
+                                    Values="{Binding Values1}" />
+                                <lvc:XamlColumnSeries IgnoresBarPosition="True" Values="{Binding Values2}" />
+                            </lvc:CartesianChart.Series>
+
+                            <lvc:CartesianChart.YAxes>
+                                <lvc:XamlAxis MaxLimit="10" MinLimit="0" />
+                            </lvc:CartesianChart.YAxes>
+
+                        </lvc:CartesianChart>
+                    </StackPanel>
                 </Grid>
             </Border>
         </Grid>
