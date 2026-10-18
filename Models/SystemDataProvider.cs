@@ -1,0 +1,80 @@
+﻿using System;
+using System.IO;
+using System.Threading;
+using System.Diagnostics;
+using System.Management;
+
+namespace ScreenTimeTracker.Models;
+
+public class SystemDataProvider : ISystemDataProvider
+{
+    private static PerformanceCounter? _cpuUsage;
+    private static PerformanceCounter? _ramCounter;
+    private static PerformanceCounter? _uptimeCounter;
+    private static DriveInfo? _cDrive;
+
+    public (double, double) GetCDriveInfo()
+    {
+        _cDrive = new DriveInfo("C");
+        if (_cDrive.IsReady)
+        {
+            double totalSize = _cDrive.TotalSize / (Math.Pow(1024, 3));
+            double freeSpace = _cDrive.AvailableFreeSpace / (Math.Pow(1024, 3));
+            return (freeSpace, totalSize);
+        }
+        else
+        {
+            return (0.0, 0.0);
+        }
+    }
+
+    public float GetSystemUptime()
+    {
+        _uptimeCounter = new PerformanceCounter("System", "System Up Time");
+        _uptimeCounter.NextValue();
+        float uptime = _uptimeCounter.NextValue() / 3600;
+        if (uptime >= 1) return uptime;
+        else
+        {
+            uptime *= 60;
+            return uptime;
+        }
+    }
+
+    public double GetCpuLoadData()
+    {
+        _cpuUsage = new PerformanceCounter("Processor Information", "% Processor Utility", "_Total");
+
+        _cpuUsage.NextValue();
+        Thread.Sleep(1000);
+        return Math.Round(_cpuUsage.NextValue());
+    }
+
+    public double GetRamLoadData()
+    {
+        _ramCounter = new PerformanceCounter("Memory", "Available MBytes");
+
+        if (_ramCounter == null) return 0;
+
+        float availableMb = _ramCounter.NextValue();
+        double totalMb = 0;
+
+        // Query the WMI core system layer to fetch physical storage metrics
+        Thread.Sleep(1000);
+        using var searcher = new ManagementObjectSearcher("SELECT TotalVisibleMemorySize FROM Win32_OperatingSystem");
+        foreach (var obj in searcher.Get())
+        {
+            totalMb = Convert.ToDouble(obj["TotalVisibleMemorySize"]) / 1024.0; // Converts KB format into Megabytes
+        }
+
+        if (totalMb > 0)
+        {
+            double usedMb = totalMb - availableMb;
+            return Math.Round((usedMb / totalMb) * 100, 2);
+        }
+        else
+        {
+            return 0.0;
+        }
+    }
+}

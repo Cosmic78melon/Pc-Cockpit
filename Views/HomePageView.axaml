@@ -14,7 +14,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-        <Grid ColumnDefinitions="*" RowDefinitions="Auto, Auto, *, *">
+        <Grid ColumnDefinitions="*" RowDefinitions="Auto, Auto, Auto, *">
             <Border
                 BorderThickness="1"
                 Classes="SystemTitles"
@@ -199,70 +199,35 @@
                             </StackPanel>
                         </Grid>
                         <Separator Grid.Row="1" HorizontalAlignment="Stretch" />
-                        <Grid
-                            ColumnDefinitions="*,*"
-                            ColumnSpacing="12"
-                            Grid.Row="2">
-                            <StackPanel
-                                Grid.Column="0"
-                                HorizontalAlignment="Center"
-                                Orientation="Vertical"
-                                Spacing="6"
-                                VerticalAlignment="Center">
-                                <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Temperature" />
-                                <lvc:PieChart
-                                    Height="220"
-                                    InitialRotation="-225"
-                                    MaxAngle="270"
-                                    MaxValue="100"
-                                    MinValue="0"
-                                    Width="220">
-                                    <lvc:PieChart.Series>
-                                        <lvc:XamlGaugeSeries
-                                            DataLabelsPosition="ChartCenter"
-                                            DataLabelsSize="50"
-                                            Fill="{lvc:SolidColorPaint Color='#9ACD32'}"
-                                            GaugeValue="{Binding Value}"
-                                            InnerRadius="74"
-                                            ShowDataLabels="True" />
-                                        <lvc:XamlGaugeBackgroundSeries Fill="{lvc:SolidColorPaint Color='#5A64B5F6'}" InnerRadius="75" />
-                                    </lvc:PieChart.Series>
-                                </lvc:PieChart>
-                            </StackPanel>
-                            <StackPanel
-                                Grid.Column="1"
-                                HorizontalAlignment="Stretch"
-                                Margin="0,0,12,0"
-                                Orientation="Vertical"
-                                Spacing="6"
-                                VerticalAlignment="Center">
-                                <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Utilization" />
-                                <lvc:CartesianChart
-                                    MaxHeight="320"
-                                    MaxWidth="500"
-                                    MinHeight="220"
-                                    MinWidth="220">
-                                    <lvc:CartesianChart.Series>
-                                        <lvc:XamlLineSeries Values="{Binding Values}" />
-                                    </lvc:CartesianChart.Series>
-                                    <lvc:CartesianChart.XAxes>
-                                        <lvc:XamlAxis
-                                            CrosshairLabelsBackground="{lvc:Color '#FF8C00'}"
-                                            CrosshairLabelsPaint="{lvc:SolidColorPaint Color='#8B0000'}"
-                                            CrosshairPaint="{lvc:SolidColorPaint Color='#FF8C00'}"
-                                            Labeler="{Binding LabelFormatter}" />
-                                    </lvc:CartesianChart.XAxes>
-                                    <lvc:CartesianChart.YAxes>
-                                        <lvc:XamlAxis
-                                            CrosshairLabelsBackground="{lvc:Color '#FF8C00'}"
-                                            CrosshairLabelsPaint="{lvc:SolidColorPaint Color='#8B0000'}"
-                                            CrosshairPaint="{lvc:SolidColorPaint Color='#FF8C00'}"
-                                            CrosshairSnapEnabled="True"
-                                            Labeler="{Binding LabelFormatter}" />
-                                    </lvc:CartesianChart.YAxes>
-                                </lvc:CartesianChart>
-                            </StackPanel>
-                        </Grid>
+                        <TextBlock
+                            Foreground="{DynamicResource LightGrayColor}"
+                            Grid.Row="2"
+                            Text="Utilization" />
+                        <lvc:CartesianChart
+                            Grid.Row="2"
+                            MaxHeight="320"
+                            MaxWidth="500"
+                            MinHeight="220"
+                            MinWidth="220">
+                            <lvc:CartesianChart.Series>
+                                <lvc:XamlLineSeries Values="{Binding Values}" />
+                            </lvc:CartesianChart.Series>
+                            <lvc:CartesianChart.XAxes>
+                                <lvc:XamlAxis
+                                    CrosshairLabelsBackground="{lvc:Color '#FF8C00'}"
+                                    CrosshairLabelsPaint="{lvc:SolidColorPaint Color='#8B0000'}"
+                                    CrosshairPaint="{lvc:SolidColorPaint Color='#FF8C00'}"
+                                    Labeler="{Binding LabelFormatter}" />
+                            </lvc:CartesianChart.XAxes>
+                            <lvc:CartesianChart.YAxes>
+                                <lvc:XamlAxis
+                                    CrosshairLabelsBackground="{lvc:Color '#FF8C00'}"
+                                    CrosshairLabelsPaint="{lvc:SolidColorPaint Color='#8B0000'}"
+                                    CrosshairPaint="{lvc:SolidColorPaint Color='#FF8C00'}"
+                                    CrosshairSnapEnabled="True"
+                                    Labeler="{Binding LabelFormatter}" />
+                            </lvc:CartesianChart.YAxes>
+                        </lvc:CartesianChart>
                     </Grid>
                 </Border>
 
@@ -296,68 +261,35 @@
                             </StackPanel>
                         </Grid>
                         <Separator Grid.Row="1" HorizontalAlignment="Stretch" />
-                        <Grid
-                            ColumnDefinitions="*,*"
-                            ColumnSpacing="12"
-                            Grid.Row="2">
-                            <StackPanel
-                                Grid.Column="0"
-                                Orientation="Vertical"
-                                Spacing="6">
-                                <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Temperature" />
-                                <lvc:PieChart
-                                    Height="220"
-                                    InitialRotation="-225"
-                                    MaxAngle="270"
-                                    MaxValue="100"
-                                    MinValue="0"
-                                    Width="220">
-                                    <lvc:PieChart.Series>
-                                        <lvc:XamlGaugeSeries
-                                            DataLabelsPosition="ChartCenter"
-                                            DataLabelsSize="50"
-                                            Fill="{lvc:SolidColorPaint Color='#9ACD32'}"
-                                            GaugeValue="{Binding Value}"
-                                            InnerRadius="74"
-                                            ShowDataLabels="True" />
-                                        <lvc:XamlGaugeBackgroundSeries Fill="{lvc:SolidColorPaint Color='#5A64B5F6'}" InnerRadius="75" />
-                                    </lvc:PieChart.Series>
-                                </lvc:PieChart>
-                            </StackPanel>
-                            <StackPanel
-                                Grid.Column="1"
-                                HorizontalAlignment="Stretch"
-                                Margin="0,0,12,0"
-                                Orientation="Vertical"
-                                Spacing="6"
-                                VerticalAlignment="Center">
-                                <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Utilization" />
-                                <lvc:CartesianChart
-                                    MaxHeight="320"
-                                    MaxWidth="500"
-                                    MinHeight="220"
-                                    MinWidth="220">
-                                    <lvc:CartesianChart.Series>
-                                        <lvc:XamlLineSeries Values="{Binding Values}" />
-                                    </lvc:CartesianChart.Series>
-                                    <lvc:CartesianChart.XAxes>
-                                        <lvc:XamlAxis
-                                            CrosshairLabelsBackground="{lvc:Color '#FF8C00'}"
-                                            CrosshairLabelsPaint="{lvc:SolidColorPaint Color='#8B0000'}"
-                                            CrosshairPaint="{lvc:SolidColorPaint Color='#FF8C00'}"
-                                            Labeler="{Binding LabelFormatter}" />
-                                    </lvc:CartesianChart.XAxes>
-                                    <lvc:CartesianChart.YAxes>
-                                        <lvc:XamlAxis
-                                            CrosshairLabelsBackground="{lvc:Color '#FF8C00'}"
-                                            CrosshairLabelsPaint="{lvc:SolidColorPaint Color='#8B0000'}"
-                                            CrosshairPaint="{lvc:SolidColorPaint Color='#FF8C00'}"
-                                            CrosshairSnapEnabled="True"
-                                            Labeler="{Binding LabelFormatter}" />
-                                    </lvc:CartesianChart.YAxes>
-                                </lvc:CartesianChart>
-                            </StackPanel>
-                        </Grid>
+                        <TextBlock
+                            Foreground="{DynamicResource LightGrayColor}"
+                            Grid.Row="2"
+                            Text="Utilization" />
+                        <lvc:CartesianChart
+                            Grid.Row="2"
+                            MaxHeight="320"
+                            MaxWidth="500"
+                            MinHeight="220"
+                            MinWidth="220">
+                            <lvc:CartesianChart.Series>
+                                <lvc:XamlLineSeries Values="{Binding Values}" />
+                            </lvc:CartesianChart.Series>
+                            <lvc:CartesianChart.XAxes>
+                                <lvc:XamlAxis
+                                    CrosshairLabelsBackground="{lvc:Color '#FF8C00'}"
+                                    CrosshairLabelsPaint="{lvc:SolidColorPaint Color='#8B0000'}"
+                                    CrosshairPaint="{lvc:SolidColorPaint Color='#FF8C00'}"
+                                    Labeler="{Binding LabelFormatter}" />
+                            </lvc:CartesianChart.XAxes>
+                            <lvc:CartesianChart.YAxes>
+                                <lvc:XamlAxis
+                                    CrosshairLabelsBackground="{lvc:Color '#FF8C00'}"
+                                    CrosshairLabelsPaint="{lvc:SolidColorPaint Color='#8B0000'}"
+                                    CrosshairPaint="{lvc:SolidColorPaint Color='#FF8C00'}"
+                                    CrosshairSnapEnabled="True"
+                                    Labeler="{Binding LabelFormatter}" />
+                            </lvc:CartesianChart.YAxes>
+                        </lvc:CartesianChart>
                     </Grid>
                 </Border>
 
@@ -390,32 +322,19 @@
                             </StackPanel>
                         </Grid>
                         <Separator Grid.Row="1" HorizontalAlignment="Stretch" />
-                        <StackPanel
+                        <TextBlock
+                            Foreground="{DynamicResource LightGrayColor}"
+                            Grid.Row="2"
+                            Text="Activity TIme" />
+                        <TextBlock
+                            FontSize="60"
+                            Foreground="AliceBlue"
                             Grid.Column="0"
                             Grid.Row="2"
-                            HorizontalAlignment="Stretch"
-                            Orientation="Vertical"
-                            Spacing="6"
-                            VerticalAlignment="Stretch">
-                            <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Activity TIme" />
-                            <lvc:PieChart
-                                MaxHeight="320"
-                                MaxWidth="500"
-                                MinHeight="220"
-                                MinWidth="220"
-                                SeriesSource="{Binding Data}">
-                                <lvc:PieChart.SeriesTemplate>
-                                    <DataTemplate x:DataType="vm:PieData">
-                                        <lvc:XamlPieSeries
-                                            DataLabelsFormatter="{Binding Formatter}"
-                                            MaxRadialColumnWidth="60"
-                                            SeriesName="{Binding Name}"
-                                            ShowDataLabels="True"
-                                            Values="{Binding Values}" />
-                                    </DataTemplate>
-                                </lvc:PieChart.SeriesTemplate>
-                            </lvc:PieChart>
-                        </StackPanel>
+                            HorizontalAlignment="Center"
+                            Margin="10,50,10,100"
+                            Text="0:10:11"
+                            VerticalAlignment="Stretch" />
                     </Grid>
                 </Border>
 
@@ -588,30 +507,24 @@
                             Spacing="6"
                             VerticalAlignment="Stretch">
                             <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Utilization" />
-                            <lvc:CartesianChart
+                            <lvc:PieChart
+                                InitialRotation="-90"
                                 MaxHeight="320"
+                                MaxValue="100"
                                 MaxWidth="500"
                                 MinHeight="220"
+                                MinValue="0"
                                 MinWidth="220">
-                                <lvc:CartesianChart.Series>
-                                    <lvc:XamlLineSeries Values="{Binding Values}" />
-                                </lvc:CartesianChart.Series>
-                                <lvc:CartesianChart.XAxes>
-                                    <lvc:XamlAxis
-                                        CrosshairLabelsBackground="{lvc:Color '#FF8C00'}"
-                                        CrosshairLabelsPaint="{lvc:SolidColorPaint Color='#8B0000'}"
-                                        CrosshairPaint="{lvc:SolidColorPaint Color='#FF8C00'}"
-                                        Labeler="{Binding LabelFormatter}" />
-                                </lvc:CartesianChart.XAxes>
-                                <lvc:CartesianChart.YAxes>
-                                    <lvc:XamlAxis
-                                        CrosshairLabelsBackground="{lvc:Color '#FF8C00'}"
-                                        CrosshairLabelsPaint="{lvc:SolidColorPaint Color='#8B0000'}"
-                                        CrosshairPaint="{lvc:SolidColorPaint Color='#FF8C00'}"
-                                        CrosshairSnapEnabled="True"
-                                        Labeler="{Binding LabelFormatter}" />
-                                </lvc:CartesianChart.YAxes>
-                            </lvc:CartesianChart>
+                                <lvc:PieChart.Series>
+
+                                    <lvc:XamlGaugeSeries
+                                        DataLabelsSize="50"
+                                        GaugeValue="{Binding Value}"
+                                        MaxRadialColumnWidth="50" />
+                                    <lvc:XamlGaugeBackgroundSeries />
+
+                                </lvc:PieChart.Series>
+                            </lvc:PieChart>
                         </StackPanel>
                     </Grid>
                 </Border>

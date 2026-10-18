@@ -8,7 +8,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <Folder Include="Models\"/>
         <AvaloniaResource Include="Assets\**"/>
     </ItemGroup>
 
@@ -25,5 +24,7 @@
         <PackageReference Include="FluentIcons.Avalonia" Version="2.0.321" />
         <PackageReference Include="LiveChartsCore.SkiaSharpView.Avalonia" Version="2.0.5" />
         <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.13" />
+        <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="10.0.13" />
+        <PackageReference Include="System.Management" Version="10.0.13" />
     </ItemGroup>
 </Project>
