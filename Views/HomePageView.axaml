@@ -10,6 +10,7 @@
     xmlns:ic="using:FluentIcons.Avalonia"
     xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:skiaSharpView="clr-namespace:LiveChartsCore.SkiaSharpView;assembly=LiveChartsCore.SkiaSharpView"
     xmlns:vm="using:ScreenTimeTracker.ViewModels"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
@@ -209,24 +210,22 @@
                             MaxWidth="500"
                             MinHeight="220"
                             MinWidth="220">
+
                             <lvc:CartesianChart.Series>
-                                <lvc:XamlLineSeries Values="{Binding Values}" />
+                                <lvc:XamlLineSeries Values="{Binding CpuLoadData}" />
                             </lvc:CartesianChart.Series>
-                            <lvc:CartesianChart.XAxes>
-                                <lvc:XamlAxis
-                                    CrosshairLabelsBackground="{lvc:Color '#FF8C00'}"
-                                    CrosshairLabelsPaint="{lvc:SolidColorPaint Color='#8B0000'}"
-                                    CrosshairPaint="{lvc:SolidColorPaint Color='#FF8C00'}"
-                                    Labeler="{Binding LabelFormatter}" />
-                            </lvc:CartesianChart.XAxes>
+
                             <lvc:CartesianChart.YAxes>
                                 <lvc:XamlAxis
                                     CrosshairLabelsBackground="{lvc:Color '#FF8C00'}"
                                     CrosshairLabelsPaint="{lvc:SolidColorPaint Color='#8B0000'}"
                                     CrosshairPaint="{lvc:SolidColorPaint Color='#FF8C00'}"
                                     CrosshairSnapEnabled="True"
-                                    Labeler="{Binding LabelFormatter}" />
+                                    Labeler="{Binding LabelFormatter}"
+                                    MaxLimit="100"
+                                    MinLimit="0" />
                             </lvc:CartesianChart.YAxes>
+
                         </lvc:CartesianChart>
                     </Grid>
                 </Border>
@@ -272,13 +271,13 @@
                             MinHeight="220"
                             MinWidth="220">
                             <lvc:CartesianChart.Series>
-                                <lvc:XamlLineSeries Values="{Binding Values}" />
+                                <lvc:XamlLineSeries Values="{Binding GpuLoadData}" />
                             </lvc:CartesianChart.Series>
                             <lvc:CartesianChart.XAxes>
                                 <lvc:XamlAxis
-                                    CrosshairLabelsBackground="{lvc:Color '#FF8C00'}"
+                                    CrosshairLabelsBackground="{lvc:Color '#FF696969'}"
                                     CrosshairLabelsPaint="{lvc:SolidColorPaint Color='#8B0000'}"
-                                    CrosshairPaint="{lvc:SolidColorPaint Color='#FF8C00'}"
+                                    CrosshairPaint="{lvc:SolidColorPaint Color='#FF696969'}"
                                     Labeler="{Binding LabelFormatter}" />
                             </lvc:CartesianChart.XAxes>
                             <lvc:CartesianChart.YAxes>
@@ -382,7 +381,7 @@
                                 MinHeight="220"
                                 MinWidth="220">
                                 <lvc:CartesianChart.Series>
-                                    <lvc:XamlLineSeries Values="{Binding Values}" />
+                                    <lvc:XamlLineSeries Values="{Binding DownloadSpeed}" />
                                 </lvc:CartesianChart.Series>
                                 <lvc:CartesianChart.XAxes>
                                     <lvc:XamlAxis
@@ -448,7 +447,7 @@
                                 MinHeight="220"
                                 MinWidth="220">
                                 <lvc:CartesianChart.Series>
-                                    <lvc:XamlLineSeries Values="{Binding Values}" />
+                                    <lvc:XamlLineSeries Values="{Binding RamLoadData}" />
                                 </lvc:CartesianChart.Series>
                                 <lvc:CartesianChart.XAxes>
                                     <lvc:XamlAxis
@@ -519,7 +518,7 @@
 
                                     <lvc:XamlGaugeSeries
                                         DataLabelsSize="50"
-                                        GaugeValue="{Binding Value}"
+                                        GaugeValue="{Binding CDriveSpaceLeft}"
                                         MaxRadialColumnWidth="50" />
                                     <lvc:XamlGaugeBackgroundSeries />
 

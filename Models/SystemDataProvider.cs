@@ -46,8 +46,11 @@ public class SystemDataProvider : ISystemDataProvider
         _cpuUsage = new PerformanceCounter("Processor Information", "% Processor Utility", "_Total");
 
         _cpuUsage.NextValue();
-        Thread.Sleep(1000);
-        return Math.Round(_cpuUsage.NextValue());
+        Thread.Sleep(2000);
+        double cpuUsage = _cpuUsage.NextValue();
+        if (cpuUsage > 100.0) cpuUsage = 100.0;
+        if (cpuUsage < 0.0) cpuUsage = 0.0;
+        return Math.Round(cpuUsage);
     }
 
     public double GetRamLoadData()
