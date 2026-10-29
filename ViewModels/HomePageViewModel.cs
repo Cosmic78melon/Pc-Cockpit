@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using LiveChartsCore.Kernel;
+using ScreenTimeTracker.Data;
 using ScreenTimeTracker.Models;
 
 namespace ScreenTimeTracker.ViewModels;
@@ -15,12 +16,12 @@ public class PieData(string name, double value)
 
     public Func<ChartPoint, string> Formatter => point => $"{Name}";
 }
-public partial class HomePageViewModel: ViewModelBase
+public partial class HomePageViewModel: PageViewModel
 {
     private readonly DispatcherTimer _timer;
-    private SystemDataProvider _systemDataProvider;
-    private GpuDataModels _gpuDataModels;
-    private NetworkDataModels _networkDataModels;
+    private ISystemDataProvider _systemDataProvider;
+    private IGpuDataModels _gpuDataModels;
+    private INetworkDataModels _networkDataModels;
 
     public static int size = 15;
     [ObservableProperty] public double[] _cpuLoadData = new double[size];
@@ -29,11 +30,17 @@ public partial class HomePageViewModel: ViewModelBase
     [ObservableProperty] public double[] _downloadSpeed = new double[size];
     [ObservableProperty] public double _cDriveSpaceLeft;
     [ObservableProperty] public double _totalCdrive;
+    
     public HomePageViewModel()
     {
-        _systemDataProvider = new SystemDataProvider();
-        _gpuDataModels = new GpuDataModels();
-        _networkDataModels = new NetworkDataModels();
+        PageNames = PageNames.Home;
+    }
+    
+    public HomePageViewModel(ISystemDataProvider systemDataProvider, IGpuDataModels gpuDataModels, INetworkDataModels networkDataModels)
+    {
+        _systemDataProvider = systemDataProvider;
+        _gpuDataModels = gpuDataModels;
+        _networkDataModels = networkDataModels;
 
         (CDriveSpaceLeft, TotalCdrive) = _systemDataProvider.GetCDriveInfo(); 
         _timer = new DispatcherTimer
@@ -47,9 +54,8 @@ public partial class HomePageViewModel: ViewModelBase
             _ = UpdateLoadGpuData();
             _ = NetworkSpeed();
         } ;
-        
-        _timer.Start();
     }
+    
     private async Task UpdateCpuLoadData()
     {
         double cpuLoad = await Task.Run(() => _systemDataProvider.GetCpuLoadData());
@@ -63,6 +69,7 @@ public partial class HomePageViewModel: ViewModelBase
         updatedData[^1] = cpuLoad;
         CpuLoadData = updatedData;
     }
+    // ! BUG: The Data os not updating every second
     private async Task UpdateLoadRamData()
     {
         double data = await Task.Run(() => _systemDataProvider.GetRamLoadData());

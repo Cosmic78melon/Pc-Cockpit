@@ -1,5 +1,6 @@
 ﻿using System;
 using LiveChartsCore.Kernel;
+using ScreenTimeTracker.Data;
 
 namespace ScreenTimeTracker.ViewModels;
 
@@ -11,8 +12,12 @@ public class PiesData(string name, double value)
     public Func<ChartPoint, string> Formatter => point => $"{Name}";
 }
 
-public class ActivityPageViewModel: ViewModelBase
+public class ActivityPageViewModel: PageViewModel
 {
+    public ActivityPageViewModel()
+    {
+        PageNames = PageNames.Activity;
+    }
     public double[] Values1 { get; set; } =
         [20, 50, 40, 20, 40, 30, 50, 20, 50, 40];
 

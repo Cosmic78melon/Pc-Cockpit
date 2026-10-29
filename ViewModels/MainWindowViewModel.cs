@@ -1,46 +1,49 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using ScreenTimeTracker.Data;
+using ScreenTimeTracker.Factory;
 
 namespace ScreenTimeTracker.ViewModels;
 
 public partial class MainWindowViewModel : ViewModelBase
 {
     
+    public PageFactory _pageFactory;
     // * View Models
-    [ObservableProperty] private HomePageViewModel _homePageViewModel = new();
-    [ObservableProperty] private ActivityPageViewModel _activityPageViewModel = new();
-    [ObservableProperty] private SettingsPageViewModel _settingsPageViewModel = new();
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HomePageIsActive))]
     [NotifyPropertyChangedFor(nameof(ActivityPageIsActive))]
     [NotifyPropertyChangedFor(nameof(SettingsPageIsActive))]
-    public ViewModelBase _currentPage;
+    public PageViewModel _currentPage;
+    
     
     // Active Status
-        public bool HomePageIsActive => CurrentPage == _homePageViewModel;
-        public bool ActivityPageIsActive => CurrentPage == _activityPageViewModel;
-        public bool SettingsPageIsActive => CurrentPage == _settingsPageViewModel;
+        public bool HomePageIsActive => CurrentPage.PageNames == PageNames.Home;
+        public bool ActivityPageIsActive => CurrentPage.PageNames == PageNames.Activity;
+        public bool SettingsPageIsActive =>CurrentPage.PageNames == PageNames.Settings;
 
-    public MainWindowViewModel()
+
+    public MainWindowViewModel(PageFactory pageFactory)
     {
-        CurrentPage = HomePageViewModel;
+        _pageFactory = pageFactory;
+        GotoHomePage();
     }
 
     [RelayCommand]
     void GotoHomePage()
     {
-        CurrentPage = HomePageViewModel;
+        CurrentPage = _pageFactory.GetPageViewModel(PageNames.Home);
     }
 
     [RelayCommand]
     void GotoActivityPage()
     {
-        CurrentPage = ActivityPageViewModel;
+        CurrentPage = _pageFactory.GetPageViewModel(PageNames.Activity);
     }
 
     [RelayCommand]
     void GotoSettings()
     {
-        CurrentPage = SettingsPageViewModel;
+        CurrentPage = _pageFactory.GetPageViewModel(PageNames.Settings);
     }
 }
