@@ -30,7 +30,6 @@ public partial class App : Application
         collection.AddTransient<ActivityPageViewModel>();
         collection.AddTransient<SettingsPageViewModel>();
         
-        collection.AddSingleton<PageFactory>();
         collection.AddSingleton<Func<PageNames, PageViewModel>>(x => name => name switch
         {
            PageNames.Home => x.GetRequiredService<HomePageViewModel>(),
@@ -38,7 +37,7 @@ public partial class App : Application
            PageNames.Settings => x.GetRequiredService<SettingsPageViewModel>()
         });
         
-
+        collection.AddSingleton<PageFactory>();
         collection.AddSingleton<IGpuDataModels, GpuDataModels>();
         collection.AddSingleton<INetworkDataModels, NetworkDataModels>();
         collection.AddSingleton<ISystemDataProvider, SystemDataProvider>();
