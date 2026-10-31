@@ -12,33 +12,25 @@ public class SystemDataProvider : ISystemDataProvider
     private static PerformanceCounter? _ramCounter;
     private static PerformanceCounter? _uptimeCounter;
     private static DriveInfo? _cDrive;
-
-    public (double, double) GetCDriveInfo()
+public (double, double) GetCDriveInfo()
     {
         _cDrive = new DriveInfo("C");
         if (_cDrive.IsReady)
         {
-            double totalSize = _cDrive.TotalSize / (Math.Pow(1024, 3));
-            double freeSpace = _cDrive.AvailableFreeSpace / (Math.Pow(1024, 3));
+            double totalSize = Math.Round(_cDrive.TotalSize / (Math.Pow(1024, 3)), 3);
+            double freeSpace = Math.Round (_cDrive.AvailableFreeSpace / (Math.Pow(1024, 3)), 3);
             return (freeSpace, totalSize);
         }
-        else
-        {
-            return (0.0, 0.0);
-        }
+        return (0.0, 0.0);
     }
+    
 
     public float GetSystemUptime()
     {
         _uptimeCounter = new PerformanceCounter("System", "System Up Time");
         _uptimeCounter.NextValue();
-        float uptime = _uptimeCounter.NextValue() / 3600;
-        if (uptime >= 1) return uptime;
-        else
-        {
-            uptime *= 60;
-            return uptime;
-        }
+        float uptime = _uptimeCounter.NextValue();
+        return uptime;
     }
 
     public double GetCpuLoadData()

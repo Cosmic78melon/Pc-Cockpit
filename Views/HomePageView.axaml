@@ -332,7 +332,7 @@
                             Grid.Row="2"
                             HorizontalAlignment="Center"
                             Margin="10,50,10,100"
-                            Text="0:10:11"
+                            Text="{Binding UpTime}"
                             VerticalAlignment="Stretch" />
                     </Grid>
                 </Border>
@@ -505,24 +505,27 @@
                             Orientation="Vertical"
                             Spacing="6"
                             VerticalAlignment="Stretch">
-                            <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Utilization" />
                             <lvc:PieChart
                                 InitialRotation="-90"
                                 MaxHeight="320"
-                                MaxValue="100"
+                                MaxValue="{Binding TotalCdrive}"
                                 MaxWidth="500"
                                 MinHeight="220"
                                 MinValue="0"
-                                MinWidth="220">
-                                <lvc:PieChart.Series>
-
-                                    <lvc:XamlGaugeSeries
-                                        DataLabelsSize="50"
-                                        GaugeValue="{Binding CDriveSpaceLeft}"
-                                        MaxRadialColumnWidth="50" />
-                                    <lvc:XamlGaugeBackgroundSeries />
-
-                                </lvc:PieChart.Series>
+                                MinWidth="220"
+                                SeriesSource="{Binding Data}">
+                                <lvc:PieChart.SeriesTemplate>
+                                    <DataTemplate x:DataType="vm:PieData">
+                                        <lvc:XamlPieSeries SeriesName="{Binding Name}" Values="{Binding Values}" />
+                                    </DataTemplate>
+                                </lvc:PieChart.SeriesTemplate>
+                                <lvc:PieChart.Title>
+                                    <lvc:XamlDrawnLabelVisual
+                                        Padding="{lvc:Padding '15'}"
+                                        Paint="{lvc:SolidColorPaint Color='#000'}"
+                                        Text="C Drive Storage Utilization"
+                                        TextSize="25" />
+                                </lvc:PieChart.Title>
                             </lvc:PieChart>
                         </StackPanel>
                     </Grid>
