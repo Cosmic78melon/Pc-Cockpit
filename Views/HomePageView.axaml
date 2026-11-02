@@ -14,7 +14,10 @@
     xmlns:vm="using:ScreenTimeTracker.ViewModels"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+    <ScrollViewer
+        HorizontalScrollBarVisibility="Auto"
+        Margin="0,30,0,0"
+        VerticalScrollBarVisibility="Auto">
         <Grid ColumnDefinitions="*" RowDefinitions="Auto, Auto, Auto, *">
             <Border
                 BorderThickness="1"
@@ -177,55 +180,90 @@
                     Grid.Row="1"
                     HorizontalAlignment="Stretch"
                     Margin="10,10,0,0">
-                    <Grid RowDefinitions="*,*,*" RowSpacing="10">
+
+                    <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
+
+                        <!--  Processor information  -->
                         <Grid
                             ColumnDefinitions="Auto,*"
                             ColumnSpacing="10"
                             Grid.Row="0">
+
                             <Image
                                 Grid.Column="0"
                                 Height="44"
                                 Source="../Assets/Icons/cpu.png"
                                 VerticalAlignment="Center"
                                 Width="44" />
-                            <StackPanel
+
+                            <Grid
+                                ColumnDefinitions="*,Auto"
                                 Grid.Column="1"
-                                Orientation="Vertical"
-                                VerticalAlignment="Center">
-                                <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Processor" />
+                                RowDefinitions="Auto,Auto">
+
+                                <TextBlock
+                                    Foreground="{DynamicResource LightGrayColor}"
+                                    Grid.Row="0"
+                                    Text="Processor" />
+
                                 <TextBlock
                                     Foreground="White"
+                                    Grid.Column="0"
+                                    Grid.Row="1"
                                     Text="Intel 4th Gen i5-4670K"
                                     TextWrapping="Wrap" />
-                            </StackPanel>
+
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Grid.Row="0"
+                                    HorizontalAlignment="Right"
+                                    Margin="0,0,20,0"
+                                    Text="Utilization" />
+
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Grid.Row="1"
+                                    HorizontalAlignment="Right"
+                                    Margin="0,0,20,0"
+                                    Text="{Binding LatestCpuData}" />
+
+                            </Grid>
                         </Grid>
-                        <Separator Grid.Row="1" HorizontalAlignment="Stretch" />
+
+                        <Separator Grid.Row="1" />
+
+                        <!--  Chart title  -->
                         <TextBlock
                             Foreground="{DynamicResource LightGrayColor}"
                             Grid.Row="2"
                             Text="Utilization" />
+
+                        <!--  CPU chart  -->
                         <lvc:CartesianChart
-                            Grid.Row="2"
-                            MaxHeight="320"
-                            MaxWidth="500"
+                            Grid.Row="3"
+                            HorizontalAlignment="Stretch"
                             MinHeight="220"
-                            MinWidth="220">
-
+                            SyncContext="{Binding Sync}"
+                            VerticalAlignment="Stretch">
                             <lvc:CartesianChart.Series>
-                                <lvc:XamlLineSeries Values="{Binding CpuLoadData}" />
+                                <lvc:XamlLineSeries
+                                    Fill="{x:Null}"
+                                    GeometryFill="{x:Null}"
+                                    GeometryStroke="{x:Null}"
+                                    Stroke="{lvc:SolidColorPaint Color='e7841d',
+                                                                 StrokeWidth=4}"
+                                    Values="{Binding CpuLoadData}" />
                             </lvc:CartesianChart.Series>
-
-                            <lvc:CartesianChart.YAxes>
-                                <lvc:XamlAxis
-                                    CrosshairLabelsBackground="{lvc:Color '#FF8C00'}"
-                                    CrosshairLabelsPaint="{lvc:SolidColorPaint Color='#8B0000'}"
-                                    CrosshairPaint="{lvc:SolidColorPaint Color='#FF8C00'}"
-                                    CrosshairSnapEnabled="True"
-                                    Labeler="{Binding LabelFormatter}"
-                                    MaxLimit="100"
-                                    MinLimit="0" />
-                            </lvc:CartesianChart.YAxes>
-
+                            <lvc:CartesianChart.XAxes>
+                                <lvc:XamlDateTimeAxis
+                                    AnimationsSpeed="0"
+                                    CustomSeparators="{Binding Seperators}"
+                                    DateFormatter="{Binding LabelsFormatter}"
+                                    Interval="0:0:5"
+                                    MaxLimit="{Binding MaxLimit}"
+                                    MinLimit="{Binding MinLimit}"
+                                    SeparatorsPaint="{lvc:SolidColorPaint Color='64B4B4B4'}" />
+                            </lvc:CartesianChart.XAxes>
                         </lvc:CartesianChart>
                     </Grid>
                 </Border>
@@ -263,32 +301,34 @@
                         <TextBlock
                             Foreground="{DynamicResource LightGrayColor}"
                             Grid.Row="2"
-                            Text="Utilization" />
+                            Text="3D Engine Utilization" />
                         <lvc:CartesianChart
                             Grid.Row="2"
-                            MaxHeight="320"
-                            MaxWidth="500"
                             MinHeight="220"
-                            MinWidth="220">
+                            MinWidth="220"
+                            SyncContext="{Binding Sync}"
+                            VerticalAlignment="Stretch">
                             <lvc:CartesianChart.Series>
-                                <lvc:XamlLineSeries Values="{Binding GpuLoadData}" />
+                                <lvc:XamlLineSeries
+                                    Fill="{x:Null}"
+                                    GeometryFill="{x:Null}"
+                                    GeometryStroke="{x:Null}"
+                                    Stroke="{lvc:SolidColorPaint Color='cc0000',
+                                                                 StrokeWidth=4}"
+                                    Values="{Binding GpuLoadData}" />
                             </lvc:CartesianChart.Series>
                             <lvc:CartesianChart.XAxes>
-                                <lvc:XamlAxis
-                                    CrosshairLabelsBackground="{lvc:Color '#FF696969'}"
-                                    CrosshairLabelsPaint="{lvc:SolidColorPaint Color='#8B0000'}"
-                                    CrosshairPaint="{lvc:SolidColorPaint Color='#FF696969'}"
-                                    Labeler="{Binding LabelFormatter}" />
+                                <lvc:XamlDateTimeAxis
+                                    AnimationsSpeed="0"
+                                    CustomSeparators="{Binding Seperators}"
+                                    DateFormatter="{Binding LabelsFormatter}"
+                                    Interval="0:0:5"
+                                    MaxLimit="{Binding MaxLimit}"
+                                    MinLimit="{Binding MinLimit}"
+                                    SeparatorsPaint="{lvc:SolidColorPaint Color='64B4B4B4'}" />
                             </lvc:CartesianChart.XAxes>
-                            <lvc:CartesianChart.YAxes>
-                                <lvc:XamlAxis
-                                    CrosshairLabelsBackground="{lvc:Color '#FF8C00'}"
-                                    CrosshairLabelsPaint="{lvc:SolidColorPaint Color='#8B0000'}"
-                                    CrosshairPaint="{lvc:SolidColorPaint Color='#FF8C00'}"
-                                    CrosshairSnapEnabled="True"
-                                    Labeler="{Binding LabelFormatter}" />
-                            </lvc:CartesianChart.YAxes>
                         </lvc:CartesianChart>
+
                     </Grid>
                 </Border>
 
@@ -375,29 +415,28 @@
                             Spacing="6"
                             VerticalAlignment="Stretch">
                             <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Internet Speed" />
+
                             <lvc:CartesianChart
-                                MaxHeight="320"
-                                MaxWidth="500"
                                 MinHeight="220"
-                                MinWidth="220">
+                                MinWidth="220"
+                                SyncContext="{Binding Sync}">
                                 <lvc:CartesianChart.Series>
-                                    <lvc:XamlLineSeries Values="{Binding DownloadSpeed}" />
+                                    <lvc:XamlLineSeries
+                                        Fill="{x:Null}"
+                                        GeometryFill="{x:Null}"
+                                        GeometryStroke="{x:Null}"
+                                        Values="{Binding DownloadSpeed}" />
                                 </lvc:CartesianChart.Series>
                                 <lvc:CartesianChart.XAxes>
-                                    <lvc:XamlAxis
-                                        CrosshairLabelsBackground="{lvc:Color '#FF8C00'}"
-                                        CrosshairLabelsPaint="{lvc:SolidColorPaint Color='#8B0000'}"
-                                        CrosshairPaint="{lvc:SolidColorPaint Color='#FF8C00'}"
-                                        Labeler="{Binding LabelFormatter}" />
+                                    <lvc:XamlDateTimeAxis
+                                        AnimationsSpeed="0"
+                                        CustomSeparators="{Binding Seperators}"
+                                        DateFormatter="{Binding LabelsFormatter}"
+                                        Interval="0:0:5"
+                                        MaxLimit="{Binding MaxLimit}"
+                                        MinLimit="{Binding MinLimit}"
+                                        SeparatorsPaint="{lvc:SolidColorPaint Color='64B4B4B4'}" />
                                 </lvc:CartesianChart.XAxes>
-                                <lvc:CartesianChart.YAxes>
-                                    <lvc:XamlAxis
-                                        CrosshairLabelsBackground="{lvc:Color '#FF8C00'}"
-                                        CrosshairLabelsPaint="{lvc:SolidColorPaint Color='#8B0000'}"
-                                        CrosshairPaint="{lvc:SolidColorPaint Color='#FF8C00'}"
-                                        CrosshairSnapEnabled="True"
-                                        Labeler="{Binding LabelFormatter}" />
-                                </lvc:CartesianChart.YAxes>
                             </lvc:CartesianChart>
                         </StackPanel>
                     </Grid>
@@ -442,28 +481,28 @@
                             VerticalAlignment="Stretch">
                             <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Utilization" />
                             <lvc:CartesianChart
-                                MaxHeight="320"
-                                MaxWidth="500"
                                 MinHeight="220"
-                                MinWidth="220">
+                                MinWidth="220"
+                                SyncContext="{Binding Sync}">
                                 <lvc:CartesianChart.Series>
-                                    <lvc:XamlLineSeries Values="{Binding RamLoadData}" />
+                                    <lvc:XamlLineSeries
+                                        Fill="{x:Null}"
+                                        GeometryFill="{x:Null}"
+                                        GeometryStroke="{x:Null}"
+                                        Stroke="{lvc:SolidColorPaint Color='6aa84f',
+                                                                     StrokeWidth=4}"
+                                        Values="{Binding RamLoadData}" />
                                 </lvc:CartesianChart.Series>
                                 <lvc:CartesianChart.XAxes>
-                                    <lvc:XamlAxis
-                                        CrosshairLabelsBackground="{lvc:Color '#FF8C00'}"
-                                        CrosshairLabelsPaint="{lvc:SolidColorPaint Color='#8B0000'}"
-                                        CrosshairPaint="{lvc:SolidColorPaint Color='#FF8C00'}"
-                                        Labeler="{Binding LabelFormatter}" />
+                                    <lvc:XamlDateTimeAxis
+                                        AnimationsSpeed="0"
+                                        CustomSeparators="{Binding Seperators}"
+                                        DateFormatter="{Binding LabelsFormatter}"
+                                        Interval="0:0:5"
+                                        MaxLimit="{Binding MaxLimit}"
+                                        MinLimit="{Binding MinLimit}"
+                                        SeparatorsPaint="{lvc:SolidColorPaint Color='64B4B4B4'}" />
                                 </lvc:CartesianChart.XAxes>
-                                <lvc:CartesianChart.YAxes>
-                                    <lvc:XamlAxis
-                                        CrosshairLabelsBackground="{lvc:Color '#FF8C00'}"
-                                        CrosshairLabelsPaint="{lvc:SolidColorPaint Color='#8B0000'}"
-                                        CrosshairPaint="{lvc:SolidColorPaint Color='#FF8C00'}"
-                                        CrosshairSnapEnabled="True"
-                                        Labeler="{Binding LabelFormatter}" />
-                                </lvc:CartesianChart.YAxes>
                             </lvc:CartesianChart>
                         </StackPanel>
                     </Grid>

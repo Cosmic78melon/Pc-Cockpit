@@ -1,7 +1,10 @@
 <Window
     Background="{DynamicResource Primary_SideMenu_Color}"
+    ExtendClientAreaChromeHints="PreferSystemChrome"
+    ExtendClientAreaTitleBarHeightHint="-1"
+    ExtendClientAreaToDecorationsHint="True"
     Icon="/Assets/avalonia-logo.ico"
-    Title="ScreenTimeTracker"
+    Title="System Cockpit"
     d:DesignHeight="720 "
     d:DesignWidth="1280"
     mc:Ignorable="d"

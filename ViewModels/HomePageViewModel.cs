@@ -5,7 +5,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using LiveChartsCore.Defaults;
 using LiveChartsCore.Kernel;
+using LiveChartsCore.SkiaSharpView;
 using ScreenTimeTracker.Data;
 using ScreenTimeTracker.Models;
 
@@ -25,12 +27,21 @@ public partial class HomePageViewModel: PageViewModel
     private INetworkDataModels _networkDataModels;
 
     public static int size = 15;
-    [ObservableProperty] public double[] _cpuLoadData = new double[size];
-    [ObservableProperty] public double[] _gpuLoadData = new double[size];
-    [ObservableProperty] public double[] _ramLoadData = new double[size];
-    [ObservableProperty] public double[] _downloadSpeed = new double[size];
+    [ObservableProperty] public ObservableCollection<DateTimePoint> _cpuLoadData = [];
+    [ObservableProperty] public ObservableCollection<DateTimePoint> _gpuLoadData = [];
+    [ObservableProperty] public ObservableCollection<DateTimePoint> _ramLoadData = [];
+    [ObservableProperty] public ObservableCollection<DateTimePoint> _downloadSpeed = [];
     [ObservableProperty] public string _upTime = String.Empty;
-    public static double CDriveSpaceLeft = 0.0;
+    [ObservableProperty] public string _latestCpuData = String.Empty; 
+    [ObservableProperty] public double[] _seperators = new double[size];
+    
+    public Func<DateTime, string> LabelsFormatter { get; } = Formatter;
+    public object Sync { get; } = new object();
+    
+    [ObservableProperty] public double _minLimit;
+    [ObservableProperty] public double _maxLimit;
+    
+    public static double CDriveSpaceLeft;
     [ObservableProperty] public static double _totalCdrive = 0.0;
     [ObservableProperty] public ObservableCollection<PieData> _data = new(); 
     
@@ -44,7 +55,7 @@ public partial class HomePageViewModel: PageViewModel
         _ = StartPollingLoopAsync(_cts.Token);
         _ = CdriveDataUpdateLoopAsync(_cts.Token);
         _ = UpTimeDataUpdateLoopAsync(_cts.Token);
-    }
+        }
 
     public async Task StartPollingLoopAsync(CancellationToken cancellationToken)
     {
@@ -64,11 +75,26 @@ public partial class HomePageViewModel: PageViewModel
 
                 await Dispatcher.UIThread.InvokeAsync(() =>
                 {
-                    CpuLoadData = AppendAndShift(CpuLoadData, cpuTask.Result);
-                    GpuLoadData = AppendAndShift(GpuLoadData, gpuTask.Result);
-                    RamLoadData = AppendAndShift(RamLoadData, ramTask.Result);
-                    DownloadSpeed = AppendAndShift(DownloadSpeed, netTask.Result);
-                    
+                    lock (Sync)
+                    {
+                        var now = DateTime.Now;
+                        MinLimit = now.AddSeconds(-30).Ticks;
+                        MaxLimit = now.Ticks;
+                        
+                        CpuLoadData.Add(new DateTimePoint(now, cpuTask.Result));
+                        LatestCpuData = $"{cpuTask.Result}%";
+                        if (CpuLoadData.Count >= 30) CpuLoadData.RemoveAt(0);
+                        
+                        GpuLoadData.Add(new DateTimePoint(now, gpuTask.Result));
+                        if (CpuLoadData.Count >= 30) GpuLoadData.RemoveAt(0);
+                        
+                        RamLoadData.Add(new DateTimePoint(now, ramTask.Result));
+                        if (CpuLoadData.Count >= 30) RamLoadData.RemoveAt(0);
+                        
+                        DownloadSpeed.Add(new DateTimePoint(now, netTask.Result));
+                        if (CpuLoadData.Count >= 30) DownloadSpeed.RemoveAt(0);
+                        Seperators = GetSeparators();
+                    }                   
                 });
             }
         }
@@ -77,18 +103,6 @@ public partial class HomePageViewModel: PageViewModel
             //
         }
     }
-    private double[] AppendAndShift(double[] data, double newVal)
-    {
-        var updatedData = data.ToArray();
-        Array.Copy(
-            updatedData, 1,
-            updatedData, 0,
-            updatedData.Length - 1);
-
-        updatedData[^1] = newVal;
-        return updatedData;
-    }
-
     public async Task CdriveDataUpdateLoopAsync(CancellationToken cancellationToken)
     {
         var initialData = await Task.Run(
@@ -130,7 +144,6 @@ public partial class HomePageViewModel: PageViewModel
             // ? placeholder For Saving LOGS
         }
     }
-    
     public async Task UpTimeDataUpdateLoopAsync(CancellationToken cancellationToken)
     {
         var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(900));
@@ -153,11 +166,31 @@ public partial class HomePageViewModel: PageViewModel
             // ? placeholder For Saving LOGS
         }
     }
-    
     public void Dispose()
     {
         _cts.Cancel();
         _cts.Dispose();
+    }
+    
+    private static double[] GetSeparators()
+    {
+        var now = DateTime.Now;
+
+        return
+        [
+            now.AddSeconds(-30).Ticks,
+            now.AddSeconds(-25).Ticks,
+            now.AddSeconds(-20).Ticks,
+            now.AddSeconds(-15).Ticks,
+            now.AddSeconds(-10).Ticks,
+            now.AddSeconds(-5).Ticks,
+            now.Ticks
+        ];
+    }
+    private static string Formatter(DateTime date)
+    {
+        double secsAgo = (DateTime.Now - date).TotalSeconds;
+        return secsAgo < 1 ? "now" : $"{secsAgo:N0}s ago";
     }
     public Func<double, string> LabelFormatter { get; set; } =
         value => value.ToString("N2");
