@@ -32,9 +32,11 @@ public partial class HomePageViewModel: PageViewModel
     [ObservableProperty] public ObservableCollection<DateTimePoint> _ramLoadData = [];
     [ObservableProperty] public ObservableCollection<DateTimePoint> _downloadSpeed = [];
     [ObservableProperty] public string _upTime = String.Empty;
-    [ObservableProperty] public string _latestCpuData = String.Empty; 
+    [ObservableProperty] public string _displayCpuData = String.Empty; 
+    [ObservableProperty] public string _displayGpuData = String.Empty; 
+    [ObservableProperty] public string _displayRamData = String.Empty; 
+    [ObservableProperty] public string _displayDownloadSpeed = String.Empty; 
     [ObservableProperty] public double[] _seperators = new double[size];
-    
     public Func<DateTime, string> LabelsFormatter { get; } = Formatter;
     public object Sync { get; } = new object();
     
@@ -81,18 +83,10 @@ public partial class HomePageViewModel: PageViewModel
                         MinLimit = now.AddSeconds(-30).Ticks;
                         MaxLimit = now.Ticks;
                         
-                        CpuLoadData.Add(new DateTimePoint(now, cpuTask.Result));
-                        LatestCpuData = $"{cpuTask.Result}%";
-                        if (CpuLoadData.Count >= 30) CpuLoadData.RemoveAt(0);
-                        
-                        GpuLoadData.Add(new DateTimePoint(now, gpuTask.Result));
-                        if (CpuLoadData.Count >= 30) GpuLoadData.RemoveAt(0);
-                        
-                        RamLoadData.Add(new DateTimePoint(now, ramTask.Result));
-                        if (CpuLoadData.Count >= 30) RamLoadData.RemoveAt(0);
-                        
-                        DownloadSpeed.Add(new DateTimePoint(now, netTask.Result));
-                        if (CpuLoadData.Count >= 30) DownloadSpeed.RemoveAt(0);
+                        DisplayCpuData = UpdateDataList(cpuTask.Result, CpuLoadData, now);
+                        DisplayGpuData = UpdateDataList(gpuTask.Result, GpuLoadData, now);
+                        DisplayRamData = UpdateDataList(ramTask.Result, RamLoadData, now);
+                        DisplayDownloadSpeed = UpdateDataList(netTask.Result, DownloadSpeed, now).Replace("%", " Mbps");
                         Seperators = GetSeparators();
                     }                   
                 });
@@ -192,6 +186,10 @@ public partial class HomePageViewModel: PageViewModel
         double secsAgo = (DateTime.Now - date).TotalSeconds;
         return secsAgo < 1 ? "now" : $"{secsAgo:N0}s ago";
     }
-    public Func<double, string> LabelFormatter { get; set; } =
-        value => value.ToString("N2");
+    private static string UpdateDataList( ref readonly double data, ObservableCollection<DateTimePoint> dataArray,ref readonly DateTime now)
+    {
+        dataArray.Add(new DateTimePoint(now, data));
+        if (dataArray.Count >= 30) dataArray.RemoveAt(0);
+        return $"{data.ToString("F")}%";
+    }
 }

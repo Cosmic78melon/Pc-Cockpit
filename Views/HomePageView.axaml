@@ -225,7 +225,7 @@
                                     Grid.Row="1"
                                     HorizontalAlignment="Right"
                                     Margin="0,0,20,0"
-                                    Text="{Binding LatestCpuData}" />
+                                    Text="{Binding DisplayCpuData}" />
 
                             </Grid>
                         </Grid>
@@ -286,16 +286,38 @@
                                 Source="../Assets/Icons/gpu.png"
                                 VerticalAlignment="Center"
                                 Width="44" />
-                            <StackPanel
+                            <Grid
+                                ColumnDefinitions="*,Auto"
                                 Grid.Column="1"
-                                Orientation="Vertical"
-                                VerticalAlignment="Center">
-                                <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="GPU" />
+                                RowDefinitions="Auto,Auto">
+
+                                <TextBlock
+                                    Foreground="{DynamicResource LightGrayColor}"
+                                    Grid.Row="0"
+                                    Text="3D Engine" />
+
                                 <TextBlock
                                     Foreground="White"
-                                    Text="Intel HD 4600"
+                                    Grid.Column="0"
+                                    Grid.Row="1"
+                                    Text="Intel 4600M"
                                     TextWrapping="Wrap" />
-                            </StackPanel>
+
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Grid.Row="0"
+                                    HorizontalAlignment="Right"
+                                    Margin="0,0,20,0"
+                                    Text="Utilization" />
+
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Grid.Row="1"
+                                    HorizontalAlignment="Right"
+                                    Margin="0,0,20,0"
+                                    Text="{Binding DisplayGpuData}" />
+
+                            </Grid>
                         </Grid>
                         <Separator Grid.Row="1" HorizontalAlignment="Stretch" />
                         <TextBlock
@@ -395,16 +417,38 @@
                                 Source="../Assets/Icons/ram.png"
                                 VerticalAlignment="Center"
                                 Width="44" />
-                            <StackPanel
+                            <Grid
+                                ColumnDefinitions="*,Auto"
                                 Grid.Column="1"
-                                Orientation="Vertical"
-                                VerticalAlignment="Center">
-                                <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Ethernet" />
+                                RowDefinitions="Auto,Auto">
+
+                                <TextBlock
+                                    Foreground="{DynamicResource LightGrayColor}"
+                                    Grid.Row="0"
+                                    Text="Ethernet" />
+
                                 <TextBlock
                                     Foreground="White"
+                                    Grid.Column="0"
+                                    Grid.Row="1"
                                     Text="Network Speed"
                                     TextWrapping="Wrap" />
-                            </StackPanel>
+
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Grid.Row="0"
+                                    HorizontalAlignment="Right"
+                                    Margin="0,0,20,0"
+                                    Text="Download Speed" />
+
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Grid.Row="1"
+                                    HorizontalAlignment="Right"
+                                    Margin="0,0,20,0"
+                                    Text="{Binding DisplayDownloadSpeed}" />
+
+                            </Grid>
                         </Grid>
                         <Separator Grid.Row="1" HorizontalAlignment="Stretch" />
                         <StackPanel
@@ -460,16 +504,38 @@
                                 Source="../Assets/Icons/ram.png"
                                 VerticalAlignment="Center"
                                 Width="44" />
-                            <StackPanel
+                            <Grid
+                                ColumnDefinitions="*,Auto"
                                 Grid.Column="1"
-                                Orientation="Vertical"
-                                VerticalAlignment="Center">
-                                <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Ram Usage" />
+                                RowDefinitions="Auto,Auto">
+
+                                <TextBlock
+                                    Foreground="{DynamicResource LightGrayColor}"
+                                    Grid.Row="0"
+                                    Text="Random Access Memory" />
+
                                 <TextBlock
                                     Foreground="White"
-                                    Text="DDR3 Advance Modern Prehistoric Vintage Ram"
+                                    Grid.Column="0"
+                                    Grid.Row="1"
+                                    Text="DDR3 Ram"
                                     TextWrapping="Wrap" />
-                            </StackPanel>
+
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Grid.Row="0"
+                                    HorizontalAlignment="Right"
+                                    Margin="0,0,20,0"
+                                    Text="Utilization" />
+
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Grid.Row="1"
+                                    HorizontalAlignment="Right"
+                                    Margin="0,0,20,0"
+                                    Text="{Binding DisplayRamData}" />
+
+                            </Grid>
                         </Grid>
                         <Separator Grid.Row="1" HorizontalAlignment="Stretch" />
                         <StackPanel
