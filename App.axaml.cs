@@ -5,12 +5,14 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Data.Core;
 using Avalonia.Data.Core.Plugins;
 using System.Linq;
+using System.Threading;
 using Avalonia.Markup.Xaml;
 using LiveChartsCore;
 using Microsoft.Extensions.DependencyInjection;
 using ScreenTimeTracker.Data;
 using ScreenTimeTracker.Factory;
 using ScreenTimeTracker.Models;
+using ScreenTimeTracker.Models.Logging;
 using ScreenTimeTracker.ViewModels;
 using ScreenTimeTracker.Views;
 
@@ -18,6 +20,7 @@ namespace ScreenTimeTracker;
 
 public partial class App : Application
 {
+    private CancellationTokenSource? _cts = new();
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
@@ -38,9 +41,12 @@ public partial class App : Application
         });
         
         collection.AddSingleton<PageFactory>();
+        collection.AddSingleton<ErrorLogger>();
         collection.AddSingleton<IGpuDataModels, GpuDataModels>();
         collection.AddSingleton<INetworkDataModels, NetworkDataModels>();
         collection.AddSingleton<ISystemDataProvider, SystemDataProvider>();
+        collection.AddSingleton<ISystemInformationProvider, SystemInformationProvider>();
+        collection.AddSingleton<IAppTracker, AppTracker>();
         
         var services = collection.BuildServiceProvider();
         
@@ -50,8 +56,17 @@ public partial class App : Application
             {
                 DataContext = services.GetRequiredService<MainWindowViewModel>()
             };
+
+            var trackerService = services.GetRequiredService<IAppTracker>();
+            trackerService.BeginTracking(_cts);
+
+            desktop.Exit += (sender, e) =>
+            {
+                trackerService.StopTracking(_cts);
+            };
         }
 
         base.OnFrameworkInitializationCompleted();
     }
+    
 }

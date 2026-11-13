@@ -1,4 +1,7 @@
-﻿namespace ScreenTimeTracker.Models;
+﻿using System;
+using System.Collections.Generic;
+
+namespace ScreenTimeTracker.Models;
 
 public interface ISystemDataProvider
 {
@@ -6,4 +9,5 @@ public interface ISystemDataProvider
     public float GetSystemUptime();
     public double GetCpuLoadData();
     public double GetRamLoadData();
+    public List<(string name, TimeSpan upTime)> GetProcesses();
 }

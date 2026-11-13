@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Net;
+using System.Net.Sockets;
+using ScreenTimeTracker.Models.Logging;
 
 namespace ScreenTimeTracker.Models;
 
@@ -18,9 +20,27 @@ public class NetworkDataModels: INetworkDataModels
             double speedMbps = megabits / totalSeconds;
             return speedMbps;
         }
-        else
+        return 0.0;
+    }
+
+    public string GetIpAddress()
+    {
+        try
         {
-            return 0.0;
+            var host = Dns.GetHostEntry(Dns.GetHostName());
+
+            foreach (var ip in host.AddressList)
+            {
+                if (ip.AddressFamily == AddressFamily.InterNetwork)
+                {
+                    return ip.ToString();
+                }
+            }
         }
+        catch (Exception ex)
+        {
+            ErrorLogger.systemErrorLogger(ex, nameof(GetIpAddress));
+        }
+        return "No Network Adapters Found";
     }
 }

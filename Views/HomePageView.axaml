@@ -14,10 +14,7 @@
     xmlns:vm="using:ScreenTimeTracker.ViewModels"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <ScrollViewer
-        HorizontalScrollBarVisibility="Auto"
-        Margin="0,30,0,0"
-        VerticalScrollBarVisibility="Auto">
+    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
         <Grid ColumnDefinitions="*" RowDefinitions="Auto, Auto, Auto, *">
             <Border
                 BorderThickness="1"
@@ -51,11 +48,7 @@
                         HorizontalAlignment="Stretch">
                         <!--  Use a simple Grid instead of RelativePanel for reliable text wrapping  -->
                         <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
-                            <Image
-                                Grid.Column="0"
-                                Height="42"
-                                Source="/Assets/Icons/cpu.png"
-                                VerticalAlignment="Center" />
+                            <ic:SymbolIcon FontSize="30" Symbol="DesktopMac" />
 
                             <StackPanel
                                 Grid.Column="1"
@@ -63,13 +56,13 @@
                                 Orientation="Vertical"
                                 VerticalAlignment="Center">
 
-                                <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Processor" />
+                                <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Machine Name" />
 
                                 <TextBlock
                                     FontSize="16"
                                     FontWeight="SemiBold"
                                     Foreground="#f3f4f6"
-                                    Text="Intel 4th gen i5-4670k"
+                                    Text="{Binding MachineName}"
                                     TextWrapping="Wrap" />
                             </StackPanel>
                         </Grid>
@@ -83,22 +76,21 @@
                             <Image
                                 Grid.Column="0"
                                 Height="42"
-                                Source="/Assets/Icons/gpu.png"
+                                Source="/Assets/Icons/os.png"
                                 VerticalAlignment="Center" />
-
                             <StackPanel
                                 Grid.Column="1"
                                 Margin="10,0,0,0"
                                 Orientation="Vertical"
                                 VerticalAlignment="Center">
 
-                                <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="GPU Overview" />
+                                <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="OS Version" />
 
                                 <TextBlock
                                     FontSize="16"
                                     FontWeight="SemiBold"
                                     Foreground="#f3f4f6"
-                                    Text="Intel HD 4600"
+                                    Text="{Binding OsName}"
                                     TextWrapping="Wrap" />
                             </StackPanel>
                         </Grid>
@@ -109,11 +101,7 @@
                         HorizontalAlignment="Stretch">
                         <!--  Use a simple Grid instead of RelativePanel for reliable text wrapping  -->
                         <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
-                            <Image
-                                Grid.Column="0"
-                                Height="42"
-                                Source="/Assets/Icons/os.png"
-                                VerticalAlignment="Center" />
+                            <ic:SymbolIcon FontSize="25" Symbol="DesktopMac" />
 
                             <StackPanel
                                 Grid.Column="1"
@@ -121,13 +109,13 @@
                                 Orientation="Vertical"
                                 VerticalAlignment="Center">
 
-                                <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="OS Info" />
+                                <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Machine Name" />
 
                                 <TextBlock
                                     FontSize="16"
                                     FontWeight="SemiBold"
                                     Foreground="#f3f4f6"
-                                    Text="Windows 10 Pro 22H2 19045.7725"
+                                    Text="{Binding MachineName}"
                                     TextWrapping="Wrap" />
                             </StackPanel>
                         </Grid>
@@ -139,21 +127,20 @@
                         Margin="0,0,30,0">
                         <!--  Use a simple Grid instead of RelativePanel for reliable text wrapping  -->
                         <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
-                            <ic:SymbolIcon Symbol="Clock" />
-
+                            <ic:SymbolIcon Symbol="Location" />
                             <StackPanel
                                 Grid.Column="1"
                                 Margin="10,0,0,0"
                                 Orientation="Vertical"
                                 VerticalAlignment="Center">
 
-                                <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Activity Time" />
+                                <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="IPV4 Address" />
 
                                 <TextBlock
                                     FontSize="16"
                                     FontWeight="SemiBold"
                                     Foreground="#f3f4f6"
-                                    Text="10M 11S"
+                                    Text="{Binding IpAddress}"
                                     TextWrapping="Wrap" />
                             </StackPanel>
                         </Grid>
@@ -210,7 +197,7 @@
                                     Foreground="White"
                                     Grid.Column="0"
                                     Grid.Row="1"
-                                    Text="Intel 4th Gen i5-4670K"
+                                    Text="{Binding CpuName}"
                                     TextWrapping="Wrap" />
 
                                 <TextBlock
@@ -300,7 +287,7 @@
                                     Foreground="White"
                                     Grid.Column="0"
                                     Grid.Row="1"
-                                    Text="Intel 4600M"
+                                    Text="{Binding GpuName}"
                                     TextWrapping="Wrap" />
 
                                 <TextBlock
@@ -378,7 +365,7 @@
                                 <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="System App Usage" />
                                 <TextBlock
                                     Foreground="White"
-                                    Text="Windows 10 Pro 22H2 19045.7725"
+                                    Text="{Binding MachineName}"
                                     TextWrapping="Wrap" />
                             </StackPanel>
                         </Grid>
@@ -507,10 +494,11 @@
                             <Grid
                                 ColumnDefinitions="*,Auto"
                                 Grid.Column="1"
-                                RowDefinitions="Auto,Auto">
+                                RowDefinitions="Auto,Auto, Auto">
 
                                 <TextBlock
                                     Foreground="{DynamicResource LightGrayColor}"
+                                    Grid.Column="0"
                                     Grid.Row="0"
                                     Text="Random Access Memory" />
 
@@ -518,7 +506,13 @@
                                     Foreground="White"
                                     Grid.Column="0"
                                     Grid.Row="1"
-                                    Text="DDR3 Ram"
+                                    Text="{Binding RamType}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    Foreground="White"
+                                    Grid.Column="0"
+                                    Grid.Row="2"
+                                    Text="{Binding RamSpeed}"
                                     TextWrapping="Wrap" />
 
                                 <TextBlock
@@ -530,7 +524,7 @@
 
                                 <TextBlock
                                     Grid.Column="1"
-                                    Grid.Row="1"
+                                    Grid.Row="2"
                                     HorizontalAlignment="Right"
                                     Margin="0,0,20,0"
                                     Text="{Binding DisplayRamData}" />

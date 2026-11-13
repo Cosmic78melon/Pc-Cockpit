@@ -1,8 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Diagnostics;
 using System.Management;
+using ScreenTimeTracker.Models.Logging;
 
 namespace ScreenTimeTracker.Models;
 
@@ -12,7 +14,8 @@ public class SystemDataProvider : ISystemDataProvider
     private static PerformanceCounter? _ramCounter;
     private static PerformanceCounter? _uptimeCounter;
     private static DriveInfo? _cDrive;
-public (double, double) GetCDriveInfo()
+    
+    public (double, double) GetCDriveInfo()
     {
         _cDrive = new DriveInfo("C");
         if (_cDrive.IsReady)
@@ -23,8 +26,6 @@ public (double, double) GetCDriveInfo()
         }
         return (0.0, 0.0);
     }
-    
-
     public float GetSystemUptime()
     {
         _uptimeCounter = new PerformanceCounter("System", "System Up Time");
@@ -32,7 +33,6 @@ public (double, double) GetCDriveInfo()
         float uptime = _uptimeCounter.NextValue();
         return uptime;
     }
-
     public double GetCpuLoadData()
     {
         _cpuUsage = new PerformanceCounter("Processor Information", "% Processor Utility", "_Total");
@@ -44,7 +44,6 @@ public (double, double) GetCDriveInfo()
         if (cpuUsage < 0.0) cpuUsage = 0.0;
         return Math.Round(cpuUsage);
     }
-
     public double GetRamLoadData()
     {
         _ramCounter = new PerformanceCounter("Memory", "Available MBytes");
@@ -71,5 +70,40 @@ public (double, double) GetCDriveInfo()
         {
             return 0.0;
         }
+    }
+
+    public List<(string name, TimeSpan upTime)> GetProcesses()
+    {
+        Process[] processes = Process.GetProcesses();
+
+        var processNamesWithUptime =
+            new List<(string name, TimeSpan upTime)>();
+
+        foreach (Process process in processes)
+        {
+            try
+            {
+                using (process)
+                {
+                    if (string.IsNullOrEmpty(process.MainWindowTitle))
+                        continue;
+
+                    TimeSpan uptime = DateTime.Now - process.StartTime;
+
+                    if (uptime > TimeSpan.FromSeconds(10) && !String.Equals(process.ProcessName, "TextInputHost")&& !String.Equals(process.ProcessName, "ScreenTimeTracker"))
+                    {
+                        processNamesWithUptime.Add(
+                            (process.ProcessName, uptime)
+                        );
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ErrorLogger.systemErrorLogger(ex, nameof(GetProcesses));
+            }
+        }
+
+        return processNamesWithUptime;
     }
 }
