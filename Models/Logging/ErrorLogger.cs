@@ -16,7 +16,7 @@ public class ErrorLogger
     public static void systemErrorLogger(Exception ex, string location)
     {
         var error = new ErrorInfo { error = ex.Message, location = location, timestamp = DateTime.Now };
-        string filepath = "Error_temporary.json"; // ! PLease change it to Local app data when u publish it
+        string filepath = GlobalAppData.AppErrorLogAddress;
 
         var options = new JsonSerializerOptions { WriteIndented  = true };
         using FileStream createStream = File.Create(filepath);

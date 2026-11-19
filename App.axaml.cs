@@ -42,11 +42,12 @@ public partial class App : Application
         
         collection.AddSingleton<PageFactory>();
         collection.AddSingleton<ErrorLogger>();
+        collection.AddSingleton<IAppTracker, AppTracker>();
         collection.AddSingleton<IGpuDataModels, GpuDataModels>();
         collection.AddSingleton<INetworkDataModels, NetworkDataModels>();
+        collection.AddSingleton<IAppActivityHistory, AppActivityHistory>();
         collection.AddSingleton<ISystemDataProvider, SystemDataProvider>();
         collection.AddSingleton<ISystemInformationProvider, SystemInformationProvider>();
-        collection.AddSingleton<IAppTracker, AppTracker>();
         
         var services = collection.BuildServiceProvider();
         

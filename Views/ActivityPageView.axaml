@@ -228,18 +228,23 @@
                         VerticalAlignment="Stretch">
                         <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Based On Time" />
                         <lvc:CartesianChart Height="300">
+
                             <lvc:CartesianChart.Series>
-                                <lvc:XamlRowSeries
-                                    DataLabelsPosition="End"
-                                    DataLabelsSize="14"
-                                    ShowDataLabels="True"
-                                    Values="{Binding Values1}" />
-                                <lvc:XamlRowSeries
-                                    DataLabelsPosition="Middle"
-                                    DataLabelsSize="14"
-                                    ShowDataLabels="True"
-                                    Values="{Binding Values2}" />
+                                <lvc:XamlStackedColumnSeries StackGroup="0" Values="{Binding Values1}" />
+                                <lvc:XamlStackedColumnSeries StackGroup="0" Values="{Binding Values2}" />
+
+                                <lvc:XamlStackedColumnSeries StackGroup="1" Values="{Binding Values3}" />
+                                <lvc:XamlStackedColumnSeries StackGroup="1" Values="{Binding Values4}" />
                             </lvc:CartesianChart.Series>
+
+                            <lvc:CartesianChart.XAxes>
+                                <lvc:XamlAxis
+                                    ForceStepToMin="True"
+                                    Labels="{Binding Labels}"
+                                    LabelsRotation="-15"
+                                    MinStep="1" />
+                            </lvc:CartesianChart.XAxes>
+
                         </lvc:CartesianChart>
                     </StackPanel>
                 </Grid>

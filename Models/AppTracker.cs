@@ -73,6 +73,7 @@ public class AppTracker: IAppTracker
     {
         lock (Sync)
         {
+            PcDataAndActivityLoggers.WriteUserActivityLogger(Processes);
             return Processes;
         }
     }
