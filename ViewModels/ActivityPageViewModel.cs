@@ -24,20 +24,47 @@ public class PiesData(string name, TimeSpan uptime)
 public class ActivityPageViewModel: PageViewModel
 {
     private IAppTracker _appTracker;
-    public ActivityPageViewModel(IAppTracker appTracker)
+    private IAppActivityHistory _appActivityHistory;
+    public ActivityPageViewModel(IAppTracker appTracker, IAppActivityHistory appActivityHistory)
     {
         PageNames = PageNames.Activity;
         _appTracker = appTracker;
+        _appActivityHistory = appActivityHistory;
         GetAppUptimes();
+        GetTopFiveAppData();
     }
     public PiesData[] AppNameWithUpTime { get; set; }
     
-    public int[] Values1 { get; set; } = [3, 5, 3];
-    public int[] Values2 { get; set; } = [4, 2, 3];
-    public int[] Values3 { get; set; } = [4, 6, 6];
-    public int[] Values4 { get; set; } = [2, 5, 4];
-    public string[] Labels { get; set; } =
-        ["Category 1", "Category 2", "Category 3", "Category 4"];
+        public double[] Values1 { get; set; }
+    
+        public double[] Values2 { get; set; }
+    
+        public string[] Labels { get; set; }
+
+        public Func<double, string> Labeler { get; set; } =
+            value => value.ToString();
+
+        public void GetTopFiveAppData()
+        {
+            string date = DateTime.Now.ToString("yyyy-MM-dd");
+            Dictionary<string, Dictionary<string, TimeSpan>> appUsages = _appActivityHistory.GetPreviousAppActivities();
+            IReadOnlyDictionary<string, TimeSpan> processes = _appTracker.GetTrackedProcesses();
+            
+            Dictionary<string, TimeSpan> todaysAppUsage = appUsages.ContainsKey(date) ? new Dictionary<string, TimeSpan>(appUsages[date]) : new Dictionary<string, TimeSpan>();
+            
+            foreach (var (name, upTime) in processes)
+            {
+                if (string.Equals(name, "ScreenTimeTracker")) continue;
+                if (!string.Equals(name, "Total", StringComparison.OrdinalIgnoreCase)) 
+                    todaysAppUsage[name] = todaysAppUsage.GetValueOrDefault(name) + upTime;
+            }
+            var topFiveApps = todaysAppUsage.Where(k => !string.Equals(k.Key, "Total", StringComparison.OrdinalIgnoreCase)).OrderByDescending(k => k.Value).Take(6);
+            
+            Labels = topFiveApps.Select(k => k.Key).ToArray();
+            Values1 = topFiveApps.Select(x => x.Value.TotalMinutes).ToArray();
+            Values2 = new double[Values1.Length];
+        }
+        
     public void GetAppUptimes()
     {
         List<PiesData> data = [];

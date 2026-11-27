@@ -38,48 +38,46 @@ public class PcDataAndActivityLoggers
     }
 
     
-public static void WriteUserActivityLogger(
-    IReadOnlyDictionary<string, TimeSpan> Processes)
-{
-    string filePath = GlobalAppData.AppActivityUsageLogAddress;
-    string date = DateTime.Now.ToString("yyyy-MM-dd");
-
-    Dictionary<string, Dictionary<string, long>> usageData = [];
-
-    if (File.Exists(filePath))
+    public static void WriteUserActivityLogger(IReadOnlyDictionary<string, TimeSpan> Processes)
     {
-        string existingJson = File.ReadAllText(filePath);
+        string filePath = GlobalAppData.AppActivityUsageLogAddress;
+        string date = DateTime.Now.ToString("yyyy-MM-dd");
 
-        usageData = JsonSerializer.Deserialize<
-            Dictionary<string, Dictionary<string, long>>
-        >(existingJson) ?? [];
+        Dictionary<string, Dictionary<string, long>> usageData = [];
+
+        if (File.Exists(filePath))
+        {
+            string existingJson = File.ReadAllText(filePath);
+
+            usageData = JsonSerializer.Deserialize<
+                Dictionary<string, Dictionary<string, long>>
+            >(existingJson) ?? [];
+        }
+
+        if (!usageData.ContainsKey(date))
+            usageData[date] = [];
+
+        foreach (var (name, uptime) in Processes)
+        {
+            long seconds = (long)uptime.TotalSeconds;
+
+            if (String.Equals(name, "ScreenTimeTracker")) continue;
+            
+            usageData[date][name] =
+                usageData[date].GetValueOrDefault(name, 0) + seconds;
+        }
+
+        // Recalculate total usage for this date
+        usageData[date]["Total"] = usageData[date]
+            .Where(x => x.Key != "Total")
+            .Sum(x => x.Value);
+
+        // Save the JSON
+        string json = JsonSerializer.Serialize(
+            usageData,
+            new JsonSerializerOptions { WriteIndented = true }
+        );
+
+        File.WriteAllText(filePath, json);
     }
-
-    if (!usageData.ContainsKey(date))
-        usageData[date] = [];
-
-    foreach (var (name, uptime) in Processes)
-    {
-        long seconds = (long)uptime.TotalSeconds;
-
-        if (String.Equals(name, "ScreenTimeTracker")) continue;
-        
-        usageData[date][name] =
-            usageData[date].GetValueOrDefault(name, 0) + seconds;
-    }
-
-    // Recalculate total usage for this date
-    usageData[date]["Total"] = usageData[date]
-        .Where(x => x.Key != "Total")
-        .Sum(x => x.Value);
-
-    // Save JSON
-    string json = JsonSerializer.Serialize(
-        usageData,
-        new JsonSerializerOptions { WriteIndented = true }
-    );
-
-    File.WriteAllText(filePath, json);
-}
-
 }

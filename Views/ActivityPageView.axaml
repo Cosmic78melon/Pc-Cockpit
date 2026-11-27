@@ -230,20 +230,24 @@
                         <lvc:CartesianChart Height="300">
 
                             <lvc:CartesianChart.Series>
-                                <lvc:XamlStackedColumnSeries StackGroup="0" Values="{Binding Values1}" />
-                                <lvc:XamlStackedColumnSeries StackGroup="0" Values="{Binding Values2}" />
-
-                                <lvc:XamlStackedColumnSeries StackGroup="1" Values="{Binding Values3}" />
-                                <lvc:XamlStackedColumnSeries StackGroup="1" Values="{Binding Values4}" />
+                                <lvc:XamlColumnSeries Values="{Binding Values1}" />
+                                <lvc:XamlColumnSeries Fill="{x:Null}" Values="{Binding Values2}" />
                             </lvc:CartesianChart.Series>
 
                             <lvc:CartesianChart.XAxes>
-                                <lvc:XamlAxis
-                                    ForceStepToMin="True"
-                                    Labels="{Binding Labels}"
-                                    LabelsRotation="-15"
-                                    MinStep="1" />
+                                <lvc:XamlAxis AxisName="Top 5 Apps" Labels="{Binding Labels}" />
                             </lvc:CartesianChart.XAxes>
+
+                            <lvc:CartesianChart.YAxes>
+                                <lvc:XamlAxis
+                                    AxisName="Time"
+                                    Labeler="{Binding Labeler}"
+                                    LabelsPaint="{lvc:SolidColorPaint Color='#ff4500',
+                                                                      FontFamily='Times New Roman',
+                                                                      FontWidth=Normal,
+                                                                      FontSlant=Italic}"
+                                    NamePadding="{lvc:Padding '0,15'}" />
+                            </lvc:CartesianChart.YAxes>
 
                         </lvc:CartesianChart>
                     </StackPanel>
