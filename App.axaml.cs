@@ -6,7 +6,10 @@ using Avalonia.Data.Core;
 using Avalonia.Data.Core.Plugins;
 using System.Linq;
 using System.Threading;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
+using CommunityToolkit.Mvvm.Input;
 using LiveChartsCore;
 using Microsoft.Extensions.DependencyInjection;
 using ScreenTimeTracker.Data;
@@ -21,6 +24,7 @@ namespace ScreenTimeTracker;
 public partial class App : Application
 {
     private CancellationTokenSource? _cts = new();
+    private IAppTracker _trackerService;
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
@@ -58,16 +62,47 @@ public partial class App : Application
                 DataContext = services.GetRequiredService<MainWindowViewModel>()
             };
 
-            var trackerService = services.GetRequiredService<IAppTracker>();
-            trackerService.BeginTracking(_cts);
+            _trackerService = services.GetRequiredService<IAppTracker>();
+            _trackerService.BeginTracking(_cts);
 
+            if (desktop.MainWindow is { } window)
+            {
+                window.PropertyChanged += (_, e) =>
+                {
+                    if (e.Property == Window.WindowStateProperty && e.NewValue is WindowState.Minimized)
+                    {
+                        window.ShowInTaskbar = false;
+                        window.Hide();
+                    }
+                };
+            }
+            
             desktop.Exit += (sender, e) =>
             {
-                trackerService.StopTracking(_cts);
+                _trackerService.StopTracking(_cts);
             };
         }
 
         base.OnFrameworkInitializationCompleted();
     }
     
+    private void ShowApp_OnClicked(object? sender, EventArgs eventArgs) 
+    {
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop && desktop.MainWindow is { } window)
+        {
+            window.Show();
+            window.ShowInTaskbar = true;
+            window.WindowState = WindowState.Normal;
+            window.Activate();
+        }
+    }
+
+    private void QuitApp_OnClicked(object? sender, EventArgs eventArgs)
+    {
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            _trackerService.StopTracking(_cts);
+            desktop.Shutdown();
+        }
+    }
 }

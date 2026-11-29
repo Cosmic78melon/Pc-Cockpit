@@ -214,7 +214,7 @@
                             <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Top 5 Most used Apps" />
                             <TextBlock
                                 Foreground="White"
-                                Text="Windows 10 Pro 22H2 19045.7725"
+                                Text="{Binding OsName}"
                                 TextWrapping="Wrap" />
                         </StackPanel>
                     </Grid>
@@ -242,10 +242,9 @@
                                 <lvc:XamlAxis
                                     AxisName="Time"
                                     Labeler="{Binding Labeler}"
-                                    LabelsPaint="{lvc:SolidColorPaint Color='#ff4500',
-                                                                      FontFamily='Times New Roman',
-                                                                      FontWidth=Normal,
-                                                                      FontSlant=Italic}"
+                                    LabelsPaint="{lvc:SolidColorPaint Color='#696969',
+                                                                      FontFamily='Arial',
+                                                                      FontWidth=Normal}"
                                     NamePadding="{lvc:Padding '0,15'}" />
                             </lvc:CartesianChart.YAxes>
 
