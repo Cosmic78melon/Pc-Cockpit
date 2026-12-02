@@ -2,6 +2,7 @@
     Background="{DynamicResource Primary_SideMenu_Color}"
     Icon="/Assets/avalonia-logo.ico"
     Title="System Cockpit"
+    WindowState="Minimized"
     d:DesignHeight="720 "
     d:DesignWidth="1280"
     mc:Ignorable="d"
@@ -91,5 +92,4 @@
 
         <ContentControl Content="{Binding CurrentPage}" Grid.Column="1" />
     </Grid>
-
 </Window>

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using LiveChartsCore;
@@ -31,22 +32,19 @@ public partial class ActivityPageViewModel: PageViewModel
 {
     private IAppTracker _appTracker;
     private IAppActivityHistory _appActivityHistory;
-    private ISystemInformationProvider _systemInformationProvider;
     
     
-    public ActivityPageViewModel(IAppTracker appTracker, IAppActivityHistory appActivityHistory, ISystemInformationProvider systemInformationProvider)
+    public ActivityPageViewModel(IAppTracker appTracker, IAppActivityHistory appActivityHistory)
     {
         PageNames = PageNames.Activity;
         _appTracker = appTracker;
         _appActivityHistory = appActivityHistory;
-        _systemInformationProvider = systemInformationProvider;
         
         GetAppUptimes();
         GetTopFiveAppData();
         GetAppHistory();
+        SystemSummeryProvider();
     }
-
-    [ObservableProperty] private string _osName;
     
     public PiesData[] AppNameWithUpTime { get; set; }
     public double[] Values1 { get; set; }
@@ -57,16 +55,19 @@ public partial class ActivityPageViewModel: PageViewModel
     public string[] Labels { get; set; }
 
     public Func<double, string> Labeler { get; set; } =
-            value => value.ToString();
+            value => value.ToString(CultureInfo.InvariantCulture);
 
-    public void GetTopFiveAppData() 
+    [ObservableProperty] private int _totalAppOpened = 0;
+    [ObservableProperty] private string _totalHourUsed = String.Empty;
+    [ObservableProperty] private string _highestUsage = String.Empty;
+
+    private void GetTopFiveAppData() 
     {
-        OsName = _systemInformationProvider.GetOsVersion();
         string date = DateTime.Now.ToString("yyyy-MM-dd");
         Dictionary<string, Dictionary<string, TimeSpan>> appUsages = _appActivityHistory.GetPreviousAppActivities();
         IReadOnlyDictionary<string, TimeSpan> processes = _appTracker.GetTrackedProcesses();
         
-        Dictionary<string, TimeSpan> todaysAppUsage = appUsages.ContainsKey(date) ? new Dictionary<string, TimeSpan>(appUsages[date]) : new Dictionary<string, TimeSpan>();
+        Dictionary<string, TimeSpan> todaysAppUsage = appUsages.ContainsKey(date) ? appUsages[date] : new Dictionary<string, TimeSpan>();
         
         foreach (var (name, upTime) in processes)
         {
@@ -81,7 +82,42 @@ public partial class ActivityPageViewModel: PageViewModel
         Values2 = new double[Values1.Length];
     }
     
-    public void GetAppHistory()
+    private void SystemSummeryProvider()
+    {
+        IReadOnlyDictionary<string, TimeSpan> processes = _appTracker.GetTrackedProcesses();
+
+        TimeSpan total = default;
+        foreach (var (_, upTime) in processes)
+        {
+            total += upTime;
+        }
+
+        TotalHourUsed = $"{Math.Round(total.TotalHours)}H:{Math.Round(total.TotalMinutes)}M:{Math.Round(total.TotalSeconds)}S";
+        TotalAppOpened = processes.Count -1;
+        if (TotalAppOpened < 0) TotalAppOpened = 0;
+        
+        Dictionary<string, Dictionary<string, TimeSpan>> appUsagesHistory =
+            _appActivityHistory.GetPreviousAppActivities();
+
+        string AppName = String.Empty;
+        TimeSpan highestTime = default;
+        foreach(var (_, infos) in appUsagesHistory)
+        {
+            foreach (var (name, upTime) in infos)
+            {
+                if (string.Equals(name, "Total", StringComparison.OrdinalIgnoreCase)) continue;
+                
+                if (upTime >= highestTime)
+                {
+                    AppName =  name;
+                    highestTime = upTime;
+                }
+            }
+        }
+        HighestUsage = $"{AppName}: {Math.Round(highestTime.TotalHours)}H:{Math.Round(highestTime.TotalMinutes)}M:{Math.Round(highestTime.TotalSeconds)}S";
+    }
+    
+    private void GetAppHistory()
     {
         Dictionary<string, Dictionary<string, TimeSpan>> appPastUsages =
                 _appActivityHistory.GetPreviousAppActivities();

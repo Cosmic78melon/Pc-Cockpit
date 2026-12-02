@@ -42,6 +42,7 @@ public class AppTracker: IAppTracker
                         lock(Sync)
                         {
                             Process proc = Process.GetProcessById((int)processId);
+                            if (string.Equals(proc.ProcessName, "ScreenTimeTracker")) continue;
                             if (Processes.ContainsKey(proc.ProcessName))
                             {
                                 Processes[proc.ProcessName] += TimeSpan.FromSeconds(1);

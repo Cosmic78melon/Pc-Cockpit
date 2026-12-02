@@ -39,15 +39,16 @@
                 Grid.ColumnSpan="2"
                 Grid.Row="1"
                 Margin="10,10,0,0">
-                System Summary
+                Activity Summery
             </TextBlock>
             <Border
                 Classes="SystemTitles"
                 Grid.Column="0"
                 Grid.ColumnSpan="2"
                 Grid.Row="2"
+                Height="80"
                 HorizontalAlignment="Stretch">
-                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="20">
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="20">
                     <!--  Inner Card  -->
                     <Border
                         Classes="SystemOverviewInnerBorders"
@@ -65,7 +66,7 @@
                                 FontWeight="SemiBold"
                                 Foreground="#f3f4f6"
                                 Grid.Row="1"
-                                Text="5"
+                                Text="{Binding TotalAppOpened}"
                                 TextWrapping="Wrap" />
                         </Grid>
                     </Border>
@@ -78,14 +79,14 @@
                             <TextBlock
                                 Foreground="{DynamicResource LightGrayColor}"
                                 Grid.Row="0"
-                                Text="Total Time" />
+                                Text="Total Time PC Being Used" />
 
                             <TextBlock
                                 FontSize="16"
                                 FontWeight="SemiBold"
                                 Foreground="#f3f4f6"
                                 Grid.Row="1"
-                                Text="5h 12m"
+                                Text="{Binding TotalHourUsed}"
                                 TextWrapping="Wrap" />
                         </Grid>
                     </Border>
@@ -105,28 +106,7 @@
                                 FontWeight="SemiBold"
                                 Foreground="#f3f4f6"
                                 Grid.Row="1"
-                                Text="Brave: 12D 12h 12M 12S"
-                                TextWrapping="Wrap" />
-                        </Grid>
-                    </Border>
-                    <Border
-                        Classes="SystemOverviewInnerBorders"
-                        Grid.Column="3"
-                        HorizontalAlignment="Stretch"
-                        Margin="0,0,30,0">
-                        <!--  Use a simple Grid instead of RelativePanel for reliable text wrapping  -->
-                        <Grid HorizontalAlignment="Center" RowDefinitions="*,*">
-                            <TextBlock
-                                Foreground="{DynamicResource LightGrayColor}"
-                                Grid.Row="0"
-                                Text="Total Notification" />
-
-                            <TextBlock
-                                FontSize="16"
-                                FontWeight="SemiBold"
-                                Foreground="#f3f4f6"
-                                Grid.Row="1"
-                                Text="5"
+                                Text="{Binding HighestUsage}"
                                 TextWrapping="Wrap" />
                         </Grid>
                     </Border>
@@ -158,7 +138,7 @@
                             <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Average App Usage" />
                             <TextBlock
                                 Foreground="White"
-                                Text="Windows 10 Pro 22H2 19045.7725"
+                                Text="All the app that was opened"
                                 TextWrapping="Wrap" />
                         </StackPanel>
                     </Grid>
@@ -214,7 +194,7 @@
                             <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Top 5 Most used Apps" />
                             <TextBlock
                                 Foreground="White"
-                                Text="{Binding OsName}"
+                                Text="This Gets the current top 5 most used apps"
                                 TextWrapping="Wrap" />
                         </StackPanel>
                     </Grid>
@@ -240,7 +220,7 @@
 
                             <lvc:CartesianChart.YAxes>
                                 <lvc:XamlAxis
-                                    AxisName="Time"
+                                    AxisName="Time (In Minutes)"
                                     Labeler="{Binding Labeler}"
                                     LabelsPaint="{lvc:SolidColorPaint Color='#696969',
                                                                       FontFamily='Arial',
@@ -275,10 +255,10 @@
                             Grid.Column="1"
                             Orientation="Vertical"
                             VerticalAlignment="Center">
-                            <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Top 5 Most used Apps(In Minutes)" />
+                            <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Prevoius History" />
                             <TextBlock
                                 Foreground="White"
-                                Text="{Binding OsName}"
+                                Text="Past history of all the apps that was opened"
                                 TextWrapping="Wrap" />
                         </StackPanel>
                     </Grid>
