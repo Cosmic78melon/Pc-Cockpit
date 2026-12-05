@@ -26,11 +26,13 @@ public class GpuDataModels: IGpuDataModels
         foreach (var counter in counters)
             counter.NextValue();
 
-        float total = 0;
+        double total = 0.0;
 
         foreach (var counter in counters)
             total += counter.NextValue();
         Thread.Sleep(1000);
+
+        if (total <= 0.0) total = 0.1;
 
         return Math.Min(total, 100);
     }

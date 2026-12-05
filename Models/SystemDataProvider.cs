@@ -41,9 +41,10 @@ public class SystemDataProvider : ISystemDataProvider
         Thread.Sleep(2000);
         double cpuUsage = _cpuUsage.NextValue();
         if (cpuUsage > 100.0) cpuUsage = 100.0;
-        if (cpuUsage < 0.0) cpuUsage = 0.0;
+        if (cpuUsage < 0.0) cpuUsage = 0.10;
         return Math.Round(cpuUsage);
     }
+
     public double GetRamLoadData()
     {
         _ramCounter = new PerformanceCounter("Memory", "Available MBytes");
@@ -66,10 +67,7 @@ public class SystemDataProvider : ISystemDataProvider
             double usedMb = totalMb - availableMb;
             return Math.Round((usedMb / totalMb) * 100, 2);
         }
-        else
-        {
-            return 0.0;
-        }
+        return 0.0;
     }
 
     public List<(string name, TimeSpan upTime)> GetProcesses()

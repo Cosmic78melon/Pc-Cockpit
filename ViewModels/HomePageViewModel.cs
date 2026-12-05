@@ -1,20 +1,17 @@
 ﻿using System;
 using System.Collections.ObjectModel;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using LiveChartsCore.Defaults;
-using LiveChartsCore.Kernel;
-using LiveChartsCore.SkiaSharpView;
 using ScreenTimeTracker.Data;
 using ScreenTimeTracker.Models;
 using ScreenTimeTracker.Models.Logging;
 
 namespace ScreenTimeTracker.ViewModels;
 
-public class PieData(string name, double value)
+public class CDriveStorageChart(string name, double value)
 {
     public string Name { get; set; } = name;
     public double[] Values { get; set; } = [value];
@@ -23,12 +20,11 @@ public class PieData(string name, double value)
 public partial class HomePageViewModel: PageViewModel
 {
     private readonly CancellationTokenSource _cts = new();
-    private ISystemDataProvider _systemDataProvider;
-    private ISystemInformationProvider _systemInformationProvider;
-    private IGpuDataModels _gpuDataModels;
-    private INetworkDataModels _networkDataModels;
+    private readonly ISystemDataProvider _systemDataProvider;
+    private readonly IGpuDataModels _gpuDataModels;
+    private readonly INetworkDataModels _networkDataModels;
 
-    public static int size = 15;
+    private static readonly int Size = 15;
     [ObservableProperty] private ObservableCollection<DateTimePoint> _cpuLoadData = [];
     [ObservableProperty] private ObservableCollection<DateTimePoint> _gpuLoadData = [];
     [ObservableProperty] private ObservableCollection<DateTimePoint> _ramLoadData = [];
@@ -38,12 +34,13 @@ public partial class HomePageViewModel: PageViewModel
     [ObservableProperty] private string _displayGpuData = String.Empty; 
     [ObservableProperty] private string _displayRamData = String.Empty; 
     [ObservableProperty] private string _displayDownloadSpeed = String.Empty; 
-    [ObservableProperty] private double[] _seperators = new double[size];
+    [ObservableProperty] private double[] _seperators = new double[Size];
 
     [ObservableProperty] private string _cpuName = String.Empty; 
     [ObservableProperty] private string _gpuName = String.Empty; 
-    [ObservableProperty] private string _ramType = String.Empty; 
-    [ObservableProperty] private string _ramSpeed = String.Empty; 
+    private string _ramType = String.Empty; 
+    private string _ramSpeed = String.Empty; 
+    [ObservableProperty] private string _ramDetails = String.Empty; 
     [ObservableProperty] private string _machineName = String.Empty; 
     [ObservableProperty] private string _osName = String.Empty; 
     [ObservableProperty] private string _ipAddress = String.Empty;
@@ -55,7 +52,7 @@ public partial class HomePageViewModel: PageViewModel
     
     public static double CDriveSpaceLeft;
     [ObservableProperty] private static double _totalCdrive;
-    [ObservableProperty] private ObservableCollection<PieData> _data = new(); 
+    [ObservableProperty] private ObservableCollection<CDriveStorageChart> _data = new(); 
     
     public HomePageViewModel(ISystemDataProvider systemDataProvider, ISystemInformationProvider systemInformationProvider,IGpuDataModels gpuDataModels, INetworkDataModels networkDataModels)
     {
@@ -63,21 +60,21 @@ public partial class HomePageViewModel: PageViewModel
         _gpuDataModels = gpuDataModels;
         _networkDataModels = networkDataModels;
         _systemDataProvider = systemDataProvider;
-        _systemInformationProvider = systemInformationProvider;
-      
-        CpuName = _systemInformationProvider.GetCpuName();
-        GpuName = _systemInformationProvider.GetGpuNames();
-        (RamType, RamSpeed) = _systemInformationProvider.GetRamInfo();
-        MachineName = _systemInformationProvider.GetMachineName();
-        OsName = _systemInformationProvider.GetOsVersion();
+
+        CpuName = systemInformationProvider.GetCpuName();
+        GpuName = systemInformationProvider.GetGpuNames();
+        (_ramType, _ramSpeed) = systemInformationProvider.GetRamInfo();
+        RamDetails = $"{_ramType} {_ramSpeed}";
+        MachineName = systemInformationProvider.GetMachineName();
+        OsName = systemInformationProvider.GetOsVersion();
         IpAddress = _networkDataModels.GetIpAddress();
         
         _ = StartPollingLoopAsync(_cts.Token);
         _ = CdriveDataUpdateLoopAsync(_cts.Token);
         _ = UpTimeDataUpdateLoopAsync(_cts.Token);
-        }
+    }
 
-    public DateTime upTimeData => DateTime.TryParse(UpTime, out var result) ? result : Convert.ToDateTime(0);
+    public DateTime UpTimeData => DateTime.TryParse(UpTime, out var result) ? result : Convert.ToDateTime(0);
     public async Task StartPollingLoopAsync(CancellationToken cancellationToken)
     {
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
@@ -122,6 +119,7 @@ public partial class HomePageViewModel: PageViewModel
             ErrorLogger.systemErrorLogger(ex, nameof(StartPollingLoopAsync));
         }
     }
+    
     public async Task CdriveDataUpdateLoopAsync(CancellationToken cancellationToken)
     {
         var initialData = await Task.Run(
@@ -143,13 +141,13 @@ public partial class HomePageViewModel: PageViewModel
         {
             while (await timer.WaitForNextTickAsync(cancellationToken))
             {
-                var CdriveTask = Task.Run(() => _systemDataProvider.GetCDriveInfo(), cancellationToken);
+                var cdriveTask = Task.Run(() => _systemDataProvider.GetCDriveInfo(), cancellationToken);
 
-                await Task.WhenAll(CdriveTask);
+                await Task.WhenAll(cdriveTask);
 
                 await Dispatcher.UIThread.InvokeAsync(() =>
                 {
-                    (CDriveSpaceLeft, TotalCdrive) = CdriveTask.Result;
+                    (CDriveSpaceLeft, TotalCdrive) = cdriveTask.Result;
                     Data =
                     [
                         new("In Use", Math.Round(Convert.ToDouble(TotalCdrive - CDriveSpaceLeft), 2)),
@@ -158,11 +156,12 @@ public partial class HomePageViewModel: PageViewModel
                 });
             }
         }
-        catch (Exception OperationCanceledException)
+        catch (Exception)
         {
             // ? placeholder For Saving LOGS
         }
     }
+    
     public async Task UpTimeDataUpdateLoopAsync(CancellationToken cancellationToken)
     {
         var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(900));
@@ -180,16 +179,12 @@ public partial class HomePageViewModel: PageViewModel
                 });
             }
         }
-        catch (Exception OperationCanceledException)
+        catch (Exception)
         {
             // ? placeholder For Saving LOGS
         }
     }
-    public void Dispose()
-    {
-        _cts.Cancel();
-        _cts.Dispose();
-    }
+    
     
     private static double[] GetSeparators()
     {

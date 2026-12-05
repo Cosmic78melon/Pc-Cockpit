@@ -10,4 +10,5 @@ public interface IAppTracker
     public void BeginTracking(CancellationTokenSource cancellationToken);
     public void StopTracking(CancellationTokenSource cancellationToken);
     public IReadOnlyDictionary<string, TimeSpan> GetTrackedProcesses();
+    public bool LimitDataStoring(double TotalDays);
 }

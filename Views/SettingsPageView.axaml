@@ -1,5 +1,5 @@
 ﻿<UserControl
-    Background="White"
+    Background="{DynamicResource Primary_Background_Color}"
     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d"
@@ -9,16 +9,35 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:screenTimeTracker="clr-namespace:ScreenTimeTracker"
     xmlns:vm="using:ScreenTimeTracker.ViewModels"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <lvc:PieChart SeriesSource="{Binding Mommy}">
-        <lvc:PieChart.SeriesTemplate>
-            <DataTemplate x:DataType="vm:PussData">
-                <lvc:XamlPieSeries
-                    MaxRadialColumnWidth="60"
-                    SeriesName="{Binding Name}"
-                    Values="{Binding Values}" />
-            </DataTemplate>
-        </lvc:PieChart.SeriesTemplate>
-    </lvc:PieChart>
+
+    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto, *">
+        <Border
+            Classes="SystemTitles"
+            Grid.ColumnSpan="2"
+            Grid.Row="0"
+            Padding="10">
+            <Grid ColumnDefinitions="*, Auto">
+                <TextBlock
+                    FontFamily="Arial"
+                    FontSize="16"
+                    Foreground="LightGray"
+                    Grid.Column="0"
+                    Margin="0,5,0,0"
+                    Text="App activity time limit" />
+                <ComboBox
+                    Grid.Column="1"
+                    ItemsSource="{Binding DateLimits}"
+                    SelectedItem="{Binding SelectedDateLimit}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate DataType="vm:DateLimitType">
+                            <TextBlock Text="{Binding DateLimitString}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </Grid>
+        </Border>
+    </Grid>
 </UserControl>

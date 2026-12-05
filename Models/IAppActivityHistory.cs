@@ -5,5 +5,5 @@ namespace ScreenTimeTracker.Models;
 
 public interface IAppActivityHistory
 {
-    public Dictionary<string, Dictionary<string, TimeSpan>> GetPreviousAppActivities();
+    public Dictionary<string, Dictionary<string, TimeSpan>> GetAppActivitieHistory();
 }

@@ -2,7 +2,7 @@
     Background="{DynamicResource Primary_SideMenu_Color}"
     Icon="/Assets/avalonia-logo.ico"
     Title="System Cockpit"
-    WindowState="Minimized"
+    WindowState="Maximized"
     d:DesignHeight="720 "
     d:DesignWidth="1280"
     mc:Ignorable="d"
@@ -78,10 +78,10 @@
             <TextBlock
                 Foreground="{DynamicResource SubtleGrayColor}"
                 Margin="7"
-                Text="Tools" />
+                Text="Settings" />
             <Button
                 Classes.active="{Binding SettingsPageIsActive}"
-                Command="{Binding GotoSettingsCommand}"
+                Command="{Binding GotoSettingsPageCommand}"
                 HorizontalAlignment="Stretch">
                 <StackPanel>
                     <ic:SymbolIcon Symbol="Settings" />

@@ -30,20 +30,19 @@ public class PiesData(string name, TimeSpan uptime)
 
 public partial class ActivityPageViewModel: PageViewModel
 {
-    private IAppTracker _appTracker;
-    private IAppActivityHistory _appActivityHistory;
-    
+    private readonly IAppTracker _appTracker;
+    private readonly IAppActivityHistory _appActivityHistory;
     
     public ActivityPageViewModel(IAppTracker appTracker, IAppActivityHistory appActivityHistory)
     {
         PageNames = PageNames.Activity;
         _appTracker = appTracker;
         _appActivityHistory = appActivityHistory;
-        
+
         GetAppUptimes();
         GetTopFiveAppData();
         GetAppHistory();
-        SystemSummeryProvider();
+        ActivitySummeryProvider();
     }
     
     public PiesData[] AppNameWithUpTime { get; set; }
@@ -57,32 +56,33 @@ public partial class ActivityPageViewModel: PageViewModel
     public Func<double, string> Labeler { get; set; } =
             value => value.ToString(CultureInfo.InvariantCulture);
 
-    [ObservableProperty] private int _totalAppOpened = 0;
+    [ObservableProperty] private int _totalAppOpened;
     [ObservableProperty] private string _totalHourUsed = String.Empty;
     [ObservableProperty] private string _highestUsage = String.Empty;
 
     private void GetTopFiveAppData() 
     {
         string date = DateTime.Now.ToString("yyyy-MM-dd");
-        Dictionary<string, Dictionary<string, TimeSpan>> appUsages = _appActivityHistory.GetPreviousAppActivities();
+        Dictionary<string, Dictionary<string, TimeSpan>> appUsages = _appActivityHistory.GetAppActivitieHistory();
         IReadOnlyDictionary<string, TimeSpan> processes = _appTracker.GetTrackedProcesses();
         
         Dictionary<string, TimeSpan> todaysAppUsage = appUsages.ContainsKey(date) ? appUsages[date] : new Dictionary<string, TimeSpan>();
         
         foreach (var (name, upTime) in processes)
         {
-            if (string.Equals(name, "ScreenTimeTracker")) continue;
             if (!string.Equals(name, "Total", StringComparison.OrdinalIgnoreCase)) 
                 todaysAppUsage[name] = todaysAppUsage.GetValueOrDefault(name) + upTime;
         }
-        var topFiveApps = todaysAppUsage.Where(k => !string.Equals(k.Key, "Total", StringComparison.OrdinalIgnoreCase)).OrderByDescending(k => k.Value).Take(6);
-        
-        Labels = topFiveApps.Select(k => k.Key).ToArray();
-        Values1 = topFiveApps.Select(x => Math.Round(x.Value.TotalMinutes, 2)).ToArray();
+        IEnumerable<KeyValuePair<string, TimeSpan>> fiveMostUsedApps = todaysAppUsage.Where(k => 
+            !string.Equals(k.Key, "Total", StringComparison.OrdinalIgnoreCase)).OrderByDescending(k => k.Value).Take(6);
+
+        KeyValuePair<string, TimeSpan>[] keyValuePairs = fiveMostUsedApps as KeyValuePair<string, TimeSpan>[] ?? fiveMostUsedApps.ToArray();
+        Labels = keyValuePairs.Select(k => k.Key).ToArray();
+        Values1 = keyValuePairs.Select(x => Math.Round(x.Value.TotalMinutes, 2)).ToArray();
         Values2 = new double[Values1.Length];
     }
     
-    private void SystemSummeryProvider()
+    private void ActivitySummeryProvider()
     {
         IReadOnlyDictionary<string, TimeSpan> processes = _appTracker.GetTrackedProcesses();
 
@@ -97,9 +97,9 @@ public partial class ActivityPageViewModel: PageViewModel
         if (TotalAppOpened < 0) TotalAppOpened = 0;
         
         Dictionary<string, Dictionary<string, TimeSpan>> appUsagesHistory =
-            _appActivityHistory.GetPreviousAppActivities();
+            _appActivityHistory.GetAppActivitieHistory();
 
-        string AppName = String.Empty;
+        string appName = String.Empty;
         TimeSpan highestTime = default;
         foreach(var (_, infos) in appUsagesHistory)
         {
@@ -109,18 +109,18 @@ public partial class ActivityPageViewModel: PageViewModel
                 
                 if (upTime >= highestTime)
                 {
-                    AppName =  name;
+                    appName =  name;
                     highestTime = upTime;
                 }
             }
         }
-        HighestUsage = $"{AppName}: {Math.Round(highestTime.TotalHours)}H:{Math.Round(highestTime.TotalMinutes)}M:{Math.Round(highestTime.TotalSeconds)}S";
+        HighestUsage = $"{appName}: {Math.Round(highestTime.TotalHours)}H:{Math.Round(highestTime.TotalMinutes)}M:{Math.Round(highestTime.TotalSeconds)}S";
     }
-    
+
     private void GetAppHistory()
     {
         Dictionary<string, Dictionary<string, TimeSpan>> appPastUsages =
-                _appActivityHistory.GetPreviousAppActivities();
+                _appActivityHistory.GetAppActivitieHistory();
         
             Dates = appPastUsages.Keys.ToArray();
         
@@ -155,12 +155,12 @@ public partial class ActivityPageViewModel: PageViewModel
                 });
             }
     }
-    
+
     public void GetAppUptimes()
     {
         List<PiesData> data = [];
-        IReadOnlyDictionary<string, TimeSpan> Process = _appTracker.GetTrackedProcesses();
-        foreach (var (name, uptime) in Process)
+        IReadOnlyDictionary<string, TimeSpan> process = _appTracker.GetTrackedProcesses();
+        foreach (var (name, uptime) in process)
         {
             if (String.Equals(name, "ScreenTimeTracker")) continue;
             data.Add(new PiesData(name, uptime)); 

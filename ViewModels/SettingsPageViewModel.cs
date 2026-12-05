@@ -1,24 +1,96 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.IO;
+using CommunityToolkit.Mvvm.ComponentModel;
 using ScreenTimeTracker.Data;
+using ScreenTimeTracker.Models;
+using ScreenTimeTracker.Models.Logging;
 
 namespace ScreenTimeTracker.ViewModels;
 
-public class PussData(string name, double value)
+public class DateLimitType
 {
-    public string Name { get; set; } = name;
-    public double[] Values { get; set; } = [value];
+    public string? DateLimitString { get; set; }
+    public TimeSpan? DateLimit { get; set; }
 }
-public class SettingsPageViewModel: PageViewModel
+
+public partial class SettingsPageViewModel: PageViewModel
 {
-    public SettingsPageViewModel()
-    {
-        PageNames = PageNames.Settings;
-    }
-    public PussData[] Mommy { get; set; } = [
-        new("Mary", 10),
-        new("John", 20),
-        new("Alice", 30),
-        new("Bob", 40),
-        new("Charlie", 50)
+    private IGetAppPreferenceData _getAppPreferenceData;
+    public ObservableCollection<DateLimitType> DateLimits { get; set; } =
+    [
+        new DateLimitType
+        {
+            DateLimit = TimeSpan.FromDays(7),
+            DateLimitString = "1 Week"
+        },
+        new DateLimitType
+        {
+            DateLimit = TimeSpan.FromDays(14),
+            DateLimitString = "2 Week"
+        },
+        new DateLimitType
+        {
+            DateLimit = TimeSpan.FromDays(30),
+            DateLimitString = "1 month"
+        },
+        new DateLimitType
+        {
+            DateLimit = TimeSpan.FromDays(90),
+            DateLimitString = "3 month"
+        },
+        new DateLimitType
+        {
+            DateLimit = TimeSpan.FromDays(180),
+            DateLimitString = "6 month"
+        },
+        new DateLimitType
+        {
+            DateLimit = TimeSpan.FromDays(365),
+            DateLimitString = "1 Year"
+        },
+        new DateLimitType
+        {
+            DateLimit = TimeSpan.FromDays(365*2),
+            DateLimitString = "2 Year"
+        },
+        new DateLimitType
+        {
+            DateLimit = TimeSpan.FromDays(365*5),
+            DateLimitString = "5 Year"
+        },
+        new DateLimitType
+        {
+            DateLimit = TimeSpan.FromDays(3650),
+            DateLimitString = "10 Year"
+        },
     ];
+    
+    [ObservableProperty] private DateLimitType _selectedDateLimit;
+    
+    partial void OnSelectedDateLimitChanged(DateLimitType? value)
+    {
+        if (value?.DateLimit is { } limit)
+        {
+            PcDataAndActivityLoggers.WriteUserAppPreference("DateLimit", limit.TotalDays);
+        }
+    }
+    
+    public SettingsPageViewModel(IGetAppPreferenceData getAppPreferenceData)
+    {
+        _getAppPreferenceData = getAppPreferenceData;
+
+        if (_getAppPreferenceData != null && 
+            _getAppPreferenceData.GetPreferencedata().TryGetValue("DateLimit", out double savedDays))
+        {
+            foreach (var dateLimitType in DateLimits)
+            {
+                if (dateLimitType.DateLimit?.TotalDays == savedDays)
+                {
+                    SelectedDateLimit = dateLimitType;
+                }
+            }
+        }
+    }
 }

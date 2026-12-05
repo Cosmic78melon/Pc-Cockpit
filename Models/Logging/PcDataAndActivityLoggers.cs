@@ -36,7 +36,6 @@ public class PcDataAndActivityLoggers
         using FileStream createStream = new FileStream(filepath, FileMode.Append, FileAccess.Write);
         JsonSerializer.Serialize(createStream, PcInfo, options);
     }
-
     
     public static void WriteUserActivityLogger(IReadOnlyDictionary<string, TimeSpan> Processes)
     {
@@ -48,10 +47,7 @@ public class PcDataAndActivityLoggers
         if (File.Exists(filePath))
         {
             string existingJson = File.ReadAllText(filePath);
-
-            usageData = JsonSerializer.Deserialize<
-                Dictionary<string, Dictionary<string, long>>
-            >(existingJson) ?? [];
+            usageData = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, long>>>(existingJson) ?? [];
         }
 
         if (!usageData.ContainsKey(date))
@@ -60,17 +56,13 @@ public class PcDataAndActivityLoggers
         foreach (var (name, uptime) in Processes)
         {
             long seconds = (long)uptime.TotalSeconds;
-
             if (String.Equals(name, "ScreenTimeTracker")) continue;
             
-            usageData[date][name] =
-                usageData[date].GetValueOrDefault(name, 0) + seconds;
+            usageData[date][name] = usageData[date].GetValueOrDefault(name, 0) + seconds;
         }
 
         // Recalculate total usage for this date
-        usageData[date]["Total"] = usageData[date]
-            .Where(x => x.Key != "Total")
-            .Sum(x => x.Value);
+        usageData[date]["Total"] = usageData[date].Where(x => x.Key != "Total").Sum(x => x.Value);
 
         // Save the JSON
         string json = JsonSerializer.Serialize(
@@ -79,5 +71,19 @@ public class PcDataAndActivityLoggers
         );
 
         File.WriteAllText(filePath, json);
+    }
+
+    public static readonly object _preFileLock = new();
+    public static void WriteUserAppPreference(string dataPoint, double value)
+    {
+        lock(_preFileLock)
+        {
+            if (!File.Exists(GlobalAppData.AppPreferenceLogAddress)) File.Create(GlobalAppData.AppPreferenceLogAddress);
+            
+            Dictionary<string, double> preferenceData = JsonSerializer.Deserialize<Dictionary<string, double>>(File.ReadAllText(GlobalAppData.AppPreferenceLogAddress)) ?? throw new ArgumentNullException("JsonSerializer.Deserialize<Dictionary<string, int>>(File.ReadAllText(GlobalAppData.AppPreferenceLogAddress))");
+            preferenceData[dataPoint] = value;
+            string json = JsonSerializer.Serialize(preferenceData, new JsonSerializerOptions { WriteIndented = true });
+            File.WriteAllText(GlobalAppData.AppPreferenceLogAddress, json);
+        }
     }
 }

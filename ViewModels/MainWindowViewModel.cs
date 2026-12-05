@@ -18,9 +18,9 @@ public partial class MainWindowViewModel : ViewModelBase
     
     
     // Active Status
-        public bool HomePageIsActive => CurrentPage.PageNames == PageNames.Home;
-        public bool ActivityPageIsActive => CurrentPage.PageNames == PageNames.Activity;
-        public bool SettingsPageIsActive =>CurrentPage.PageNames == PageNames.Settings;
+    public bool HomePageIsActive => CurrentPage.PageNames == PageNames.Home;
+    public bool ActivityPageIsActive => CurrentPage.PageNames == PageNames.Activity;
+    public bool SettingsPageIsActive => CurrentPage.PageNames == PageNames.Settings;
 
 
     public MainWindowViewModel(PageFactory pageFactory)
@@ -29,21 +29,11 @@ public partial class MainWindowViewModel : ViewModelBase
         GotoHomePage();
     }
 
-    [RelayCommand]
-    void GotoHomePage()
-    {
-        CurrentPage = _pageFactory.GetPageViewModel(PageNames.Home);
-    }
+    [RelayCommand] void GotoHomePage() => CurrentPage = _pageFactory.GetPageViewModel(PageNames.Home);
 
-    [RelayCommand]
-    void GotoActivityPage()
-    {
-        CurrentPage = _pageFactory.GetPageViewModel(PageNames.Activity);
-    }
+    [RelayCommand] void GotoActivityPage() => CurrentPage = _pageFactory.GetPageViewModel(PageNames.Activity);
 
-    [RelayCommand]
-    void GotoSettings()
-    {
-        CurrentPage = _pageFactory.GetPageViewModel(PageNames.Settings);
-    }
+    
+    // !BUG: Page doesn't glow the correct page
+    [RelayCommand] void GotoSettingsPage() => CurrentPage = _pageFactory.GetPageViewModel(PageNames.Settings);
 }

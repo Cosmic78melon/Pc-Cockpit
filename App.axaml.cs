@@ -1,16 +1,9 @@
 using System;
-using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Data.Core;
-using Avalonia.Data.Core.Plugins;
-using System.Linq;
 using System.Threading;
 using Avalonia.Controls;
-using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
-using CommunityToolkit.Mvvm.Input;
-using LiveChartsCore;
 using Microsoft.Extensions.DependencyInjection;
 using ScreenTimeTracker.Data;
 using ScreenTimeTracker.Factory;
@@ -21,10 +14,11 @@ using ScreenTimeTracker.Views;
 
 namespace ScreenTimeTracker;
 
-public partial class App : Application
+public class App : Application
 {
     private CancellationTokenSource? _cts = new();
-    private IAppTracker _trackerService;
+    private IAppTracker? _trackerService;
+    private IGetAppPreferenceData _getAppPreferenceData;
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
@@ -44,12 +38,13 @@ public partial class App : Application
            PageNames.Settings => x.GetRequiredService<SettingsPageViewModel>()
         });
         
-        collection.AddSingleton<PageFactory>();
-        collection.AddSingleton<ErrorLogger>();
+        collection.AddSingleton<IAppActivityHistory, AppActivityHistory>();
         collection.AddSingleton<IAppTracker, AppTracker>();
+        collection.AddSingleton<ErrorLogger>();
+        collection.AddSingleton<IGetAppPreferenceData, GetAppPreferenceData>();
         collection.AddSingleton<IGpuDataModels, GpuDataModels>();
         collection.AddSingleton<INetworkDataModels, NetworkDataModels>();
-        collection.AddSingleton<IAppActivityHistory, AppActivityHistory>();
+        collection.AddSingleton<PageFactory>();
         collection.AddSingleton<ISystemDataProvider, SystemDataProvider>();
         collection.AddSingleton<ISystemInformationProvider, SystemInformationProvider>();
         
@@ -63,7 +58,7 @@ public partial class App : Application
             };
 
             _trackerService = services.GetRequiredService<IAppTracker>();
-            _trackerService.BeginTracking(_cts);
+            if (_cts != null) _trackerService.BeginTracking(_cts);
 
             if (desktop.MainWindow is { } window)
             {
@@ -77,9 +72,27 @@ public partial class App : Application
                 };
             }
             
-            desktop.Exit += (sender, e) =>
+            desktop.Exit += (_, _) =>
             {
-                _trackerService.StopTracking(_cts);
+                try
+                {
+                    if (_cts is not null)
+                    {
+                        _trackerService?.StopTracking(_cts);
+                    }
+
+                    var prefs = _getAppPreferenceData?.GetPreferencedata();
+                    if (_trackerService is not null &&
+                        prefs is not null &&
+                        prefs.TryGetValue("DateLimit", out double dateLimit))
+                    {
+                        _trackerService.LimitDataStoring(dateLimit);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    ErrorLogger.systemErrorLogger(ex, nameof(App));
+                }
             };
         }
 
@@ -101,7 +114,7 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            _trackerService.StopTracking(_cts);
+            if (_cts != null) _trackerService?.StopTracking(_cts);
             desktop.Shutdown();
         }
     }
