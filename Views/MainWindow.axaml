@@ -24,6 +24,8 @@
             Grid.Column="0"
             Orientation="Vertical"
             Spacing="5">
+
+            <!--  Header Logo  -->
             <Border
                 Background="{DynamicResource Card_Color}"
                 CornerRadius="10"
@@ -52,10 +54,14 @@
                 </StackPanel>
             </Border>
             <Separator />
+
+            <!--  Page Changing Buttons  -->
             <TextBlock
                 Foreground="{DynamicResource SubtleGrayColor}"
                 Margin="7"
                 Text="Pc Activities" />
+
+            <!--  Home Page Button  -->
             <Button
                 Classes.active="{Binding HomePageIsActive}"
                 Command="{Binding GotoHomePageCommand}"
@@ -65,6 +71,8 @@
                     <TextBlock FontSize="20" Text="DashBoard" />
                 </StackPanel>
             </Button>
+
+            <!--  Activity Page Button  -->
             <Button
                 Classes.active="{Binding ActivityPageIsActive}"
                 Command="{Binding GotoActivityPageCommand}"
@@ -79,8 +87,10 @@
                 Foreground="{DynamicResource SubtleGrayColor}"
                 Margin="7"
                 Text="Settings" />
+
+            <!--  Settings Page Button  -->
             <Button
-                Classes.active="{Binding SettingsPageIsActive}"
+                Classes.active="{Binding IsSettingsPageActive}"
                 Command="{Binding GotoSettingsPageCommand}"
                 HorizontalAlignment="Stretch">
                 <StackPanel>
@@ -89,7 +99,6 @@
                 </StackPanel>
             </Button>
         </StackPanel>
-
         <ContentControl Content="{Binding CurrentPage}" Grid.Column="1" />
     </Grid>
 </Window>

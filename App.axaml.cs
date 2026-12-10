@@ -35,7 +35,8 @@ public class App : Application
         {
            PageNames.Home => x.GetRequiredService<HomePageViewModel>(),
            PageNames.Activity => x.GetRequiredService<ActivityPageViewModel>(),
-           PageNames.Settings => x.GetRequiredService<SettingsPageViewModel>()
+           PageNames.Settings => x.GetRequiredService<SettingsPageViewModel>(),
+           _ => throw new ArgumentOutOfRangeException(nameof(name), name, null)
         });
         
         collection.AddSingleton<IAppActivityHistory, AppActivityHistory>();

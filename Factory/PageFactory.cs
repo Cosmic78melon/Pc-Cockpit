@@ -6,12 +6,12 @@ namespace ScreenTimeTracker.Factory;
 
 public class PageFactory
 {
-    private readonly Func<PageNames, PageViewModel> pageFactory;
+    private readonly Func<PageNames, PageViewModel> _pageFactory;
 
     public PageFactory(Func<PageNames, PageViewModel> factory)
     {
-        pageFactory = factory;
+        _pageFactory = factory;
     }
     
-    public PageViewModel GetPageViewModel(PageNames pageName) => pageFactory.Invoke(pageName);
+    public PageViewModel GetPageViewModel(PageNames pageName) => _pageFactory.Invoke(pageName);
 }

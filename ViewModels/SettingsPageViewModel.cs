@@ -1,7 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using ScreenTimeTracker.Data;
 using ScreenTimeTracker.Models;
@@ -79,6 +77,7 @@ public partial class SettingsPageViewModel: PageViewModel
     
     public SettingsPageViewModel(IGetAppPreferenceData getAppPreferenceData)
     {
+        PageNames = PageNames.Settings; // ? This has to be in ALL the page view model file else button wouldn't glow 
         _getAppPreferenceData = getAppPreferenceData;
 
         if (_getAppPreferenceData != null && 

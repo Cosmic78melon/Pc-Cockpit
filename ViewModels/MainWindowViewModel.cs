@@ -5,24 +5,21 @@ using ScreenTimeTracker.Factory;
 
 namespace ScreenTimeTracker.ViewModels;
 
-public partial class MainWindowViewModel : ViewModelBase
+public partial class MainWindowViewModel : PageViewModel
 {
-    
-    public PageFactory _pageFactory;
-    // * View Models
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HomePageIsActive))]
     [NotifyPropertyChangedFor(nameof(ActivityPageIsActive))]
-    [NotifyPropertyChangedFor(nameof(SettingsPageIsActive))]
+    [NotifyPropertyChangedFor(nameof(IsSettingsPageActive))]
     public PageViewModel _currentPage;
-    
-    
+
+
     // Active Status
     public bool HomePageIsActive => CurrentPage.PageNames == PageNames.Home;
     public bool ActivityPageIsActive => CurrentPage.PageNames == PageNames.Activity;
-    public bool SettingsPageIsActive => CurrentPage.PageNames == PageNames.Settings;
-
-
+    public bool IsSettingsPageActive => CurrentPage?.PageNames == PageNames.Settings;
+    
+    public PageFactory _pageFactory;
     public MainWindowViewModel(PageFactory pageFactory)
     {
         _pageFactory = pageFactory;
@@ -33,7 +30,5 @@ public partial class MainWindowViewModel : ViewModelBase
 
     [RelayCommand] void GotoActivityPage() => CurrentPage = _pageFactory.GetPageViewModel(PageNames.Activity);
 
-    
-    // !BUG: Page doesn't glow the correct page
     [RelayCommand] void GotoSettingsPage() => CurrentPage = _pageFactory.GetPageViewModel(PageNames.Settings);
 }
