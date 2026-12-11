@@ -56,6 +56,17 @@ public partial class HomePageViewModel: PageViewModel
     [ObservableProperty] private static double _totalCdrive;
     [ObservableProperty] private ObservableCollection<CDriveStorageChart> _data = new(); 
     
+    
+    public class ChartData
+    {
+        public List<string> DriveNames { get; set; } = [];
+        public double[] UsedDriveStorage { get; set; } = [];
+        public double[] AvailableDriveStorage { get; set; } = [];
+        public double[] TotalDriveStorage { get; set; } = [];
+    }
+
+    public ObservableCollection<ChartData> DriveChart { get; set; } = [];
+    
     public HomePageViewModel(ISystemDataProvider systemDataProvider, ISystemInformationProvider systemInformationProvider,IGpuDataModels gpuDataModels, INetworkDataModels networkDataModels)
     {
         PageNames = PageNames.Home;
@@ -74,6 +85,7 @@ public partial class HomePageViewModel: PageViewModel
         _ = StartPollingLoopAsync(_cts.Token);
         _ = CdriveDataUpdateLoopAsync(_cts.Token);
         _ = UpTimeDataUpdateLoopAsync(_cts.Token);
+        DriveDataGetter();
     }
 
     public DateTime UpTimeData => DateTime.TryParse(UpTime, out var result) ? result : Convert.ToDateTime(0);
@@ -147,6 +159,37 @@ public partial class HomePageViewModel: PageViewModel
             // ? placeholder For Saving LOGS
         }
     }
+
+    private void DriveDataGetter()
+    {
+        var driveDatas = _systemDataProvider.GetDriveInfo();
+        var names = new List<string>();
+        var usedValues = new List<double>();
+        var availableValues = new List<double>();
+        var totalValues = new List<double>();
+
+        foreach (var driveData in driveDatas)
+        {
+            double total = Convert.ToDouble(driveData.Value["Total Space"]);
+            double available = Convert.ToDouble(driveData.Value["Available Space"]);
+
+            names.Add(driveData.Key);
+            usedValues.Add(total - available);
+            availableValues.Add(available);
+            totalValues.Add(total);
+        }
+
+        DriveChart =
+        [
+            new ChartData
+            {
+                DriveNames = names,
+                UsedDriveStorage = usedValues.ToArray(),
+                AvailableDriveStorage = availableValues.ToArray(),
+                TotalDriveStorage = totalValues.ToArray()
+            }
+        ];
+    }
     
     public async Task UpTimeDataUpdateLoopAsync(CancellationToken cancellationToken)
     {
@@ -170,7 +213,6 @@ public partial class HomePageViewModel: PageViewModel
             // ? placeholder For Saving LOGS
         }
     }
-    
     
     private static double[] GetSeparators()
     {

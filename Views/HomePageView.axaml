@@ -151,7 +151,7 @@
                 ColumnDefinitions="*,*,0.55*"
                 Grid.Column="0"
                 Grid.Row="3"
-                RowDefinitions="Auto,Auto,Auto">
+                RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
 
                 <TextBlock
                     Foreground="DimGray"
@@ -568,29 +568,27 @@
                     Grid.Column="2"
                     Grid.Row="2"
                     HorizontalAlignment="Stretch"
-                    Margin="10,10,30,0">
-                    <Grid RowDefinitions="*,*,*" RowSpacing="5">
-                        <Grid
-                            ColumnDefinitions="Auto,*"
-                            ColumnSpacing="10"
-                            Grid.Row="0">
+                    Margin="10,10,30,0"
+                    Padding="10">
+                    <Grid RowDefinitions="*,*,*">
+                        <Grid ColumnDefinitions="Auto,*" Grid.Row="0">
                             <ic:SymbolIcon
+                                FontSize="30"
                                 Grid.Column="0"
-                                Height="65"
-                                Symbol="Storage"
-                                Width="65" />
+                                Margin="0,0,15,0"
+                                Symbol="Storage" />
                             <StackPanel
                                 Grid.Column="1"
                                 Orientation="Vertical"
                                 VerticalAlignment="Center">
                                 <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Storage" />
-                                <TextBlock
-                                    Foreground="White"
-                                    Text="C: Drive"
-                                    TextWrapping="Wrap" />
+                                <TextBlock Foreground="White" Text="C: Drive" />
                             </StackPanel>
                         </Grid>
-                        <Separator Grid.Row="1" HorizontalAlignment="Stretch" />
+                        <Separator
+                            Grid.Row="1"
+                            HorizontalAlignment="Stretch"
+                            Margin="0,-10" />
                         <StackPanel
                             Grid.Column="0"
                             Grid.Row="2"
@@ -604,7 +602,6 @@
                                 MaxValue="{Binding TotalCdrive}"
                                 MaxWidth="500"
                                 MinHeight="220"
-                                MinValue="0"
                                 MinWidth="220"
                                 SeriesSource="{Binding Data}">
                                 <lvc:PieChart.SeriesTemplate>
@@ -614,15 +611,71 @@
                                 </lvc:PieChart.SeriesTemplate>
                                 <lvc:PieChart.Title>
                                     <lvc:XamlDrawnLabelVisual
-                                        Padding="{lvc:Padding '15'}"
-                                        Paint="{lvc:SolidColorPaint Color='#000'}"
+                                        Padding="{lvc:Padding '10'}"
+                                        Paint="{lvc:SolidColorPaint Color='#FFFF'}"
                                         Text="C Drive Storage Utilization"
-                                        TextSize="25" />
+                                        TextSize="18" />
                                 </lvc:PieChart.Title>
                             </lvc:PieChart>
                         </StackPanel>
                     </Grid>
                 </Border>
+                <Separator
+                    Grid.Column="0"
+                    Grid.ColumnSpan="3"
+                    Grid.Row="3"
+                    Margin="10,20" />
+
+                <TextBlock
+                    Foreground="DimGray"
+                    Grid.Column="0"
+                    Grid.Row="4"
+                    Margin="10,10,0,0"
+                    Text="Drive Info" />
+
+                <ListBox
+                    Grid.Column="0"
+                    Grid.ColumnSpan="2"
+                    Grid.Row="5"
+                    ItemsSource="{Binding DriveChart}"
+                    Margin="15">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border
+                                Background="Black"
+                                BorderBrush="Gray"
+                                BorderThickness="2"
+                                CornerRadius="7"
+                                Padding="10">
+                                <lvc:CartesianChart MaxHeight="1000" MinHeight="400">
+                                    <lvc:CartesianChart.Series>
+                                        <lvc:XamlRowSeries
+                                            DataLabelsSize="16"
+                                            ShowDataLabels="True"
+                                            Values="{Binding UsedDriveStorage}"
+                                            x:TypeArguments="x:Double" />
+                                        <lvc:XamlRowSeries
+                                            DataLabelsSize="16"
+                                            Name="Available"
+                                            ShowDataLabels="True"
+                                            Values="{Binding AvailableDriveStorage}"
+                                            x:TypeArguments="x:Double" />
+
+                                        <lvc:XamlRowSeries
+                                            DataLabelsSize="16"
+                                            Name="Total"
+                                            ShowDataLabels="True"
+                                            Values="{Binding TotalDriveStorage}"
+                                            x:TypeArguments="x:Double" />
+                                    </lvc:CartesianChart.Series>
+                                    <lvc:CartesianChart.YAxes>
+                                        <lvc:XamlAxis AxisName="Drives" Labels="{Binding DriveNames}" />
+                                    </lvc:CartesianChart.YAxes>
+                                </lvc:CartesianChart>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
 
             </Grid>
         </Grid>
