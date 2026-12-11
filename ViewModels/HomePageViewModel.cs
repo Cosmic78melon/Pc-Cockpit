@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Threading;
 using System.Threading.Tasks;
@@ -8,6 +9,7 @@ using LiveChartsCore.Defaults;
 using ScreenTimeTracker.Data;
 using ScreenTimeTracker.Models;
 using ScreenTimeTracker.Models.Logging;
+using Tmds.DBus.Protocol;
 
 namespace ScreenTimeTracker.ViewModels;
 
@@ -67,7 +69,7 @@ public partial class HomePageViewModel: PageViewModel
         RamDetails = $"{_ramType} {_ramSpeed}";
         MachineName = systemInformationProvider.GetMachineName();
         OsName = systemInformationProvider.GetOsVersion();
-        IpAddress = _networkDataModels.GetIpAddress();
+        // ! IpAddress = _networkDataModels.GetIpAddress();
         
         _ = StartPollingLoopAsync(_cts.Token);
         _ = CdriveDataUpdateLoopAsync(_cts.Token);
@@ -122,39 +124,23 @@ public partial class HomePageViewModel: PageViewModel
     
     public async Task CdriveDataUpdateLoopAsync(CancellationToken cancellationToken)
     {
-        var initialData = await Task.Run(
-            () => _systemDataProvider.GetCDriveInfo(),
-            cancellationToken);
-
-        await Dispatcher.UIThread.InvokeAsync(() =>
-        {
-            (CDriveSpaceLeft, TotalCdrive) = initialData;
-
-            Data =
-            [
-                new("In Use", TotalCdrive - CDriveSpaceLeft),
-                new("Space Left", CDriveSpaceLeft)
-            ];
-        });
-        var timer = new PeriodicTimer(TimeSpan.FromMinutes(5));
+        var timer = new PeriodicTimer(TimeSpan.FromMinutes(10));
         try
         {
-            while (await timer.WaitForNextTickAsync(cancellationToken))
+            do
             {
-                var cdriveTask = Task.Run(() => _systemDataProvider.GetCDriveInfo(), cancellationToken);
-
-                await Task.WhenAll(cdriveTask);
-
+                var cDriveTask = await Task.Run(() => _systemDataProvider.GetDriveInfo());
                 await Dispatcher.UIThread.InvokeAsync(() =>
                 {
-                    (CDriveSpaceLeft, TotalCdrive) = cdriveTask.Result;
+                    CDriveSpaceLeft = cDriveTask["C:\\"]["Available Space"];
+                    TotalCdrive = cDriveTask["C:\\"]["Total Space"];
                     Data =
                     [
-                        new("In Use", Math.Round(Convert.ToDouble(TotalCdrive - CDriveSpaceLeft), 2)),
-                        new("Space Left", CDriveSpaceLeft),
+                        new("In Use", (TotalCdrive - CDriveSpaceLeft)),
+                        new("Space Left", CDriveSpaceLeft)
                     ];
                 });
-            }
+            } while (await timer.WaitForNextTickAsync(cancellationToken));
         }
         catch (Exception)
         {

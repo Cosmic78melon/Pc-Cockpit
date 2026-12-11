@@ -5,6 +5,7 @@ using System.Threading;
 using System.Diagnostics;
 using System.Management;
 using ScreenTimeTracker.Models.Logging;
+using Tmds.DBus.Protocol;
 
 namespace ScreenTimeTracker.Models;
 
@@ -13,18 +14,33 @@ public class SystemDataProvider : ISystemDataProvider
     private static PerformanceCounter? _cpuUsage;
     private static PerformanceCounter? _ramCounter;
     private static PerformanceCounter? _uptimeCounter;
-    private static DriveInfo? _cDrive;
     
-    public (double, double) GetCDriveInfo()
+    public Dictionary<string, Dictionary<string, double>> GetDriveInfo()
     {
-        _cDrive = new DriveInfo("C");
-        if (_cDrive.IsReady)
+        Dictionary<string, Dictionary<string, double>> driveInfos = new();
+        try
         {
-            double totalSize = Math.Round(_cDrive.TotalSize / (Math.Pow(1024, 3)), 3);
-            double freeSpace = Math.Round (_cDrive.AvailableFreeSpace / (Math.Pow(1024, 3)), 3);
-            return (freeSpace, totalSize);
+            var drives = DriveInfo.GetDrives();
+            foreach (var drive in drives)
+            {
+                string driveName = drive.Name;
+                DriveInfo tempDrive = new DriveInfo(driveName);
+                
+                double totalSize = Math.Round(tempDrive.TotalSize / (Math.Pow(1024, 3)), 3);
+                double availableSpace = Math.Round(tempDrive.AvailableFreeSpace / (Math.Pow(1024, 3)), 3);
+                driveInfos[driveName] = new Dictionary<string, double>()
+                {
+                    { "Available Space", availableSpace },
+                    { "Total Space", totalSize }
+                };
+            }
+            return driveInfos;
         }
-        return (0.0, 0.0);
+        catch (Exception ex)
+        {
+            ErrorLogger.systemErrorLogger(ex, nameof(GetDriveInfo));
+        }
+        return new();
     }
     public float GetSystemUptime()
     {
