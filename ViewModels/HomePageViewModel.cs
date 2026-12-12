@@ -84,7 +84,7 @@ public partial class HomePageViewModel: PageViewModel
         RamDetails = $"{_ramType} {_ramSpeed}";
         MachineName = systemInformationProvider.GetMachineName();
         OsName = systemInformationProvider.GetOsVersion();
-        // ! IpAddress = _networkDataModels.GetIpAddress();
+        IpAddress = _networkDataModels.GetIpAddress();
         
         _ = StartPollingLoopAsync(_cts.Token, SelectedNetworkSpeedType);
         _ = CdriveDataUpdateLoopAsync(_cts.Token);
@@ -124,7 +124,7 @@ public partial class HomePageViewModel: PageViewModel
                         DisplayCpuData = UpdateDataList(cpuTask.Result, CpuLoadData, now);
                         DisplayGpuData = UpdateDataList(gpuTask.Result, GpuLoadData, now);
                         DisplayRamData = UpdateDataList(ramTask.Result, RamLoadData, now);
-                        DisplayNetWorkSpeed = UpdateDataList(netTask.Result,NetworkSpeed,now);
+                        DisplayNetWorkSpeed = $"{UpdateDataList(netTask.Result,NetworkSpeed,now, false)}Mbps";
                         
                         Seperators = GetSeparators();
                     }
@@ -265,10 +265,14 @@ public partial class HomePageViewModel: PageViewModel
         double secsAgo = (DateTime.Now - date).TotalSeconds;
         return secsAgo < 1 ? "now" : $"{secsAgo:N0}s ago";
     }
-    private static string UpdateDataList( ref readonly double data, ObservableCollection<DateTimePoint> dataArray,ref readonly DateTime now)
+    private static string UpdateDataList( ref readonly double data, ObservableCollection<DateTimePoint> dataArray,ref readonly DateTime now, bool shouldPercent = true)
     {
         dataArray.Add(new DateTimePoint(now, data));
         if (dataArray.Count >= 40) dataArray.RemoveAt(0);
-        return $"{data.ToString("F")}%";
+        if (shouldPercent)
+        {
+            return $"{data.ToString("F")}%";
+        }
+        return data.ToString("F");
     }
 }
