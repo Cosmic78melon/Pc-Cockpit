@@ -421,19 +421,20 @@
                                     Text="Network Speed"
                                     TextWrapping="Wrap" />
 
-                                <TextBlock
+                                <ComboBox
                                     Grid.Column="1"
                                     Grid.Row="0"
                                     HorizontalAlignment="Right"
+                                    ItemsSource="{Binding NetworkSpeedTypes}"
                                     Margin="0,0,20,0"
-                                    Text="Download Speed" />
+                                    SelectedItem="{Binding SelectedNetworkSpeedType}" />
 
                                 <TextBlock
                                     Grid.Column="1"
                                     Grid.Row="1"
                                     HorizontalAlignment="Right"
                                     Margin="0,0,20,0"
-                                    Text="{Binding DisplayDownloadSpeed}" />
+                                    Text="{Binding DisplayNetWorkSpeed}" />
 
                             </Grid>
                         </Grid>
@@ -456,7 +457,7 @@
                                         Fill="{x:Null}"
                                         GeometryFill="{x:Null}"
                                         GeometryStroke="{x:Null}"
-                                        Values="{Binding DownloadSpeed}" />
+                                        Values="{Binding NetworkSpeed}" />
                                 </lvc:CartesianChart.Series>
                                 <lvc:CartesianChart.XAxes>
                                     <lvc:XamlDateTimeAxis

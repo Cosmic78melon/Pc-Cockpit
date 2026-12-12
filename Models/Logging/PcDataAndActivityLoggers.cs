@@ -72,18 +72,5 @@ public class PcDataAndActivityLoggers
 
         File.WriteAllText(filePath, json);
     }
-
-    public static readonly object _preFileLock = new();
-    public static void WriteUserAppPreference(string dataPoint, double value)
-    {
-        lock(_preFileLock)
-        {
-            if (!File.Exists(GlobalAppData.AppPreferenceLogAddress)) File.Create(GlobalAppData.AppPreferenceLogAddress);
-            
-            Dictionary<string, double> preferenceData = JsonSerializer.Deserialize<Dictionary<string, double>>(File.ReadAllText(GlobalAppData.AppPreferenceLogAddress)) ?? throw new ArgumentNullException("JsonSerializer.Deserialize<Dictionary<string, int>>(File.ReadAllText(GlobalAppData.AppPreferenceLogAddress))");
-            preferenceData[dataPoint] = value;
-            string json = JsonSerializer.Serialize(preferenceData, new JsonSerializerOptions { WriteIndented = true });
-            File.WriteAllText(GlobalAppData.AppPreferenceLogAddress, json);
-        }
-    }
+    
 }

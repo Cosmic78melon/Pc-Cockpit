@@ -9,23 +9,41 @@ namespace ScreenTimeTracker.Models;
 
 public class GetAppPreferenceData: IGetAppPreferenceData
 {
+    public static readonly object _preFileLock = new();
+    
+    public void WriteUserAppPreference(string dataPoint, double value)
+    {
+        lock(_preFileLock)
+        {
+            if (!File.Exists(GlobalAppData.AppPreferenceLogAddress)) File.Create(GlobalAppData.AppPreferenceLogAddress);
+
+            string jsonString = File.ReadAllText(GlobalAppData.AppPreferenceLogAddress);
+            
+            if (string.IsNullOrEmpty(jsonString))
+            {
+                var defaults = new Dictionary<string, double> { { dataPoint, value } };
+                string defaultJson = JsonSerializer.Serialize(defaults, new JsonSerializerOptions { WriteIndented = true });
+                File.WriteAllText(GlobalAppData.AppPreferenceLogAddress, defaultJson);
+                return;
+            }
+            
+            Dictionary<string, double> preferenceData = JsonSerializer.Deserialize<Dictionary<string, double>>(jsonString);
+            preferenceData[dataPoint] = value;
+            string json = JsonSerializer.Serialize(preferenceData, new JsonSerializerOptions { WriteIndented = true });
+            File.WriteAllText(GlobalAppData.AppPreferenceLogAddress, json);
+        }
+    }
+    
     public Dictionary<string, double> GetPreferencedata()
     {
-        lock (PcDataAndActivityLoggers._preFileLock)
+        lock (_preFileLock)
         {
-            string path = GlobalAppData.AppPreferenceLogAddress;
-
-            if (!File.Exists(path))
+            if (!File.Exists(GlobalAppData.AppPreferenceLogAddress))
             {
-                double defaultDays = TimeSpan.FromDays(7).TotalDays;
-                var defaults = new Dictionary<string, double> { { "DateLimit", defaultDays } };
-                string defaultJson = JsonSerializer.Serialize(defaults, new JsonSerializerOptions { WriteIndented = true });
-
-                File.WriteAllText(path, defaultJson);
-                return defaults;
+                WriteUserAppPreference("DateLimit", TimeSpan.FromDays(7).TotalDays);
+                return new Dictionary<string, double>();
             }
-
-            string jsonString = File.ReadAllText(path);
+            string jsonString = File.ReadAllText(GlobalAppData.AppPreferenceLogAddress);
             if (string.IsNullOrWhiteSpace(jsonString))
             {
                 return new Dictionary<string, double>();

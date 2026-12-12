@@ -19,6 +19,9 @@ public class AppActivityHistory: IAppActivityHistory
             return new Dictionary<string, Dictionary<string, TimeSpan>>();
         
         string jsonString = File.ReadAllText(GlobalAppData.AppActivityUsageLogAddress);
+        
+        if (string.IsNullOrEmpty(jsonString))
+            return new Dictionary<string, Dictionary<string, TimeSpan>>();
     
         // Gets JSON string and Converts it into Dictionary but Timespan is integer 
         Dictionary<string, Dictionary<string, int>>? activityData =

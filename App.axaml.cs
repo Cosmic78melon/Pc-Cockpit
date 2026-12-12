@@ -30,6 +30,7 @@ public class App : Application
         collection.AddTransient<HomePageViewModel>();
         collection.AddTransient<ActivityPageViewModel>();
         collection.AddTransient<SettingsPageViewModel>();
+        GlobalAppData.dir_and_FileCreate();
         
         collection.AddSingleton<Func<PageNames, PageViewModel>>(x => name => name switch
         {

@@ -22,6 +22,8 @@ public class CDriveStorageChart(string name, double value)
 public partial class HomePageViewModel: PageViewModel
 {
     private readonly CancellationTokenSource _cts = new();
+    private CancellationTokenSource? _pollingCts;
+    
     private readonly ISystemDataProvider _systemDataProvider;
     private readonly IGpuDataModels _gpuDataModels;
     private readonly INetworkDataModels _networkDataModels;
@@ -30,12 +32,12 @@ public partial class HomePageViewModel: PageViewModel
     [ObservableProperty] private ObservableCollection<DateTimePoint> _cpuLoadData = [];
     [ObservableProperty] private ObservableCollection<DateTimePoint> _gpuLoadData = [];
     [ObservableProperty] private ObservableCollection<DateTimePoint> _ramLoadData = [];
-    [ObservableProperty] private ObservableCollection<DateTimePoint> _downloadSpeed = [];
+    [ObservableProperty] private ObservableCollection<DateTimePoint> _networkSpeed = [];
     [ObservableProperty] private string _upTime = String.Empty;
     [ObservableProperty] private string _displayCpuData = String.Empty; 
     [ObservableProperty] private string _displayGpuData = String.Empty; 
     [ObservableProperty] private string _displayRamData = String.Empty; 
-    [ObservableProperty] private string _displayDownloadSpeed = String.Empty; 
+    [ObservableProperty] private string _displayNetWorkSpeed = String.Empty; 
     [ObservableProperty] private double[] _seperators = new double[Size];
 
     [ObservableProperty] private string _cpuName = String.Empty; 
@@ -56,7 +58,6 @@ public partial class HomePageViewModel: PageViewModel
     [ObservableProperty] private static double _totalCdrive;
     [ObservableProperty] private ObservableCollection<CDriveStorageChart> _data = new(); 
     
-    
     public class ChartData
     {
         public List<string> DriveNames { get; set; } = [];
@@ -64,8 +65,10 @@ public partial class HomePageViewModel: PageViewModel
         public double[] AvailableDriveStorage { get; set; } = [];
         public double[] TotalDriveStorage { get; set; } = [];
     }
-
     public ObservableCollection<ChartData> DriveChart { get; set; } = [];
+
+    public ObservableCollection<string> NetworkSpeedTypes {get; set;} = ["Download Speed","Upload Speed"];
+    [ObservableProperty] private string _selectedNetworkSpeedType;
     
     public HomePageViewModel(ISystemDataProvider systemDataProvider, ISystemInformationProvider systemInformationProvider,IGpuDataModels gpuDataModels, INetworkDataModels networkDataModels)
     {
@@ -74,6 +77,7 @@ public partial class HomePageViewModel: PageViewModel
         _networkDataModels = networkDataModels;
         _systemDataProvider = systemDataProvider;
 
+        SelectedNetworkSpeedType = NetworkSpeedTypes[0];
         CpuName = systemInformationProvider.GetCpuName();
         GpuName = systemInformationProvider.GetGpuNames();
         (_ramType, _ramSpeed) = systemInformationProvider.GetRamInfo();
@@ -82,17 +86,23 @@ public partial class HomePageViewModel: PageViewModel
         OsName = systemInformationProvider.GetOsVersion();
         // ! IpAddress = _networkDataModels.GetIpAddress();
         
-        _ = StartPollingLoopAsync(_cts.Token);
+        _ = StartPollingLoopAsync(_cts.Token, SelectedNetworkSpeedType);
         _ = CdriveDataUpdateLoopAsync(_cts.Token);
         _ = UpTimeDataUpdateLoopAsync(_cts.Token);
         DriveDataGetter();
     }
-
+    
+    partial void OnSelectedNetworkSpeedTypeChanged(string? value)
+    {
+        if (!string.IsNullOrEmpty(value))
+            _ = RestartPollingLoopAsync(value);
+    }
+    
     public DateTime UpTimeData => DateTime.TryParse(UpTime, out var result) ? result : Convert.ToDateTime(0);
-    public async Task StartPollingLoopAsync(CancellationToken cancellationToken)
+    
+    public async Task StartPollingLoopAsync(CancellationToken cancellationToken, string netType)
     {
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
-
         try
         {
             while (await timer.WaitForNextTickAsync(cancellationToken))
@@ -100,11 +110,9 @@ public partial class HomePageViewModel: PageViewModel
                 var cpuTask = Task.Run(() => _systemDataProvider.GetCpuLoadData(), cancellationToken);
                 var ramTask = Task.Run(() => _systemDataProvider.GetRamLoadData(), cancellationToken);
                 var gpuTask = Task.Run(() => _gpuDataModels.GetGpu3DEngineData(), cancellationToken);
-                var netTask = Task.Run(() => _networkDataModels.GetDownloadSpeed(), cancellationToken);
-
+                var netTask = (netType == NetworkSpeedTypes[0]) ? Task.Run(() => _networkDataModels.GetDownloadSpeed(), cancellationToken) : Task.Run(() => _networkDataModels.GetUploadSpeed(), cancellationToken);
 
                 await Task.WhenAll(cpuTask, ramTask, gpuTask, netTask);
-
                 await Dispatcher.UIThread.InvokeAsync(() =>
                 {
                     lock (Sync)
@@ -116,9 +124,8 @@ public partial class HomePageViewModel: PageViewModel
                         DisplayCpuData = UpdateDataList(cpuTask.Result, CpuLoadData, now);
                         DisplayGpuData = UpdateDataList(gpuTask.Result, GpuLoadData, now);
                         DisplayRamData = UpdateDataList(ramTask.Result, RamLoadData, now);
-                        DisplayDownloadSpeed = UpdateDataList(netTask.Result, DownloadSpeed, now).Replace("%", " Mbps");
+                        DisplayNetWorkSpeed = UpdateDataList(netTask.Result,NetworkSpeed,now);
                         
-                        // PcDataLogger.WriteInfoLogger(cpuTask.Result, gpuTask.Result, ramTask.Result, netTask.Result, 0.0, upTimeData);
                         Seperators = GetSeparators();
                     }
                 });
@@ -132,6 +139,32 @@ public partial class HomePageViewModel: PageViewModel
         {
             ErrorLogger.systemErrorLogger(ex, nameof(StartPollingLoopAsync));
         }
+    }
+    
+    private readonly object _pollingLock = new();
+
+    public async Task RestartPollingLoopAsync(string netType)
+    {
+        CancellationToken token;
+
+        lock (_pollingLock)
+        {
+            _pollingCts?.Cancel();
+            _pollingCts?.Dispose();
+            _pollingCts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
+            token = _pollingCts.Token;
+        }
+
+        await Dispatcher.UIThread.InvokeAsync(() =>
+        {
+            lock (Sync)
+            {
+                NetworkSpeed.Clear();
+                DisplayNetWorkSpeed = string.Empty;
+            }
+        });
+
+        _ = StartPollingLoopAsync(token, netType);
     }
     
     public async Task CdriveDataUpdateLoopAsync(CancellationToken cancellationToken)
@@ -200,8 +233,6 @@ public partial class HomePageViewModel: PageViewModel
             {
                 var upTimeTask = Task.Run(() => _systemDataProvider.GetSystemUptime(), cancellationToken);
 
-                await Task.WhenAll(upTimeTask);
-
                 await Dispatcher.UIThread.InvokeAsync(() =>
                 {
                     UpTime = $"{TimeSpan.FromSeconds(upTimeTask.Result).Hours}:{TimeSpan.FromSeconds(upTimeTask.Result).Minutes}:{TimeSpan.FromSeconds(upTimeTask.Result).Seconds}";
@@ -237,7 +268,7 @@ public partial class HomePageViewModel: PageViewModel
     private static string UpdateDataList( ref readonly double data, ObservableCollection<DateTimePoint> dataArray,ref readonly DateTime now)
     {
         dataArray.Add(new DateTimePoint(now, data));
-        if (dataArray.Count >= 30) dataArray.RemoveAt(0);
+        if (dataArray.Count >= 40) dataArray.RemoveAt(0);
         return $"{data.ToString("F")}%";
     }
 }

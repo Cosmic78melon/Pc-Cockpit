@@ -67,13 +67,6 @@ public partial class SettingsPageViewModel: PageViewModel
     
     [ObservableProperty] private DateLimitType _selectedDateLimit;
     
-    partial void OnSelectedDateLimitChanged(DateLimitType? value)
-    {
-        if (value?.DateLimit is { } limit)
-        {
-            PcDataAndActivityLoggers.WriteUserAppPreference("DateLimit", limit.TotalDays);
-        }
-    }
     
     public SettingsPageViewModel(IGetAppPreferenceData getAppPreferenceData)
     {
@@ -90,6 +83,14 @@ public partial class SettingsPageViewModel: PageViewModel
                     SelectedDateLimit = dateLimitType;
                 }
             }
+        }
+    }
+    
+    partial void OnSelectedDateLimitChanged(DateLimitType? value)
+    {
+        if (value?.DateLimit is { } limit)
+        {
+            _getAppPreferenceData.WriteUserAppPreference("DateLimit", limit.TotalDays);
         }
     }
 }
