@@ -3,7 +3,7 @@ using System.Linq;
 using System.Diagnostics;
 using System.Threading;
 
-namespace ScreenTimeTracker.Models;
+namespace Pc_Cockpit.Models;
 
 public class GpuDataModels: IGpuDataModels
 {

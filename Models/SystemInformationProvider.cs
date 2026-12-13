@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Management;
-using ScreenTimeTracker.Models.Logging;
+using Pc_Cockpit.Models.Logging;
 
-namespace ScreenTimeTracker.Models;
+namespace Pc_Cockpit.Models;
 
 public partial class SystemInformationProvider: ISystemInformationProvider
 {

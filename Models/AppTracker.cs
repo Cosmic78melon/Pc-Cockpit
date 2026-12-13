@@ -8,11 +8,11 @@ using System.Runtime.InteropServices.JavaScript;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using ScreenTimeTracker.Models.Logging;
-using ScreenTimeTracker.ViewModels;
+using Pc_Cockpit.Models.Logging;
+using Pc_Cockpit.ViewModels;
 
 
-namespace ScreenTimeTracker.Models;
+namespace Pc_Cockpit.Models;
 
 public class AppTracker: IAppTracker
 {

@@ -1,7 +1,7 @@
 ﻿using Avalonia;
 using System;
 
-namespace ScreenTimeTracker;
+namespace Pc_Cockpit;
 
 sealed class Program
 {

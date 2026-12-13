@@ -5,7 +5,7 @@ using System.Linq;
 using System.Runtime.InteropServices.JavaScript;
 using System.Text.Json;
 
-namespace ScreenTimeTracker.Models.Logging;
+namespace Pc_Cockpit.Models.Logging;
 
 public class PcDataAndActivityLoggers
 {
@@ -56,7 +56,7 @@ public class PcDataAndActivityLoggers
         foreach (var (name, uptime) in Processes)
         {
             long seconds = (long)uptime.TotalSeconds;
-            if (String.Equals(name, "ScreenTimeTracker")) continue;
+            if (String.Equals(name, "Pc_Cockpit")) continue;
             
             usageData[date][name] = usageData[date].GetValueOrDefault(name, 0) + seconds;
         }

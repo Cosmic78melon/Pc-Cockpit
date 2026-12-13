@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using ScreenTimeTracker.Models.Logging;
+using Pc_Cockpit.Models.Logging;
 
-namespace ScreenTimeTracker.Models;
+namespace Pc_Cockpit.Models;
 
 public class GetAppPreferenceData: IGetAppPreferenceData
 {

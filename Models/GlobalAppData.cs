@@ -1,7 +1,7 @@
 ﻿using System;
 using System.IO;
 
-namespace ScreenTimeTracker.Models;
+namespace Pc_Cockpit.Models;
 
 public static class GlobalAppData
 {

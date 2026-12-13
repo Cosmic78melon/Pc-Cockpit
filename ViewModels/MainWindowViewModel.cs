@@ -1,9 +1,9 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using ScreenTimeTracker.Data;
-using ScreenTimeTracker.Factory;
+using Pc_Cockpit.Data;
+using Pc_Cockpit.Factory;
 
-namespace ScreenTimeTracker.ViewModels;
+namespace Pc_Cockpit.ViewModels;
 
 public partial class MainWindowViewModel : PageViewModel
 {

@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 
-namespace ScreenTimeTracker.Views;
+namespace Pc_Cockpit.Views;
 
 public partial class MainWindow : Window
 {

@@ -1,5 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace ScreenTimeTracker.ViewModels;
+namespace Pc_Cockpit.ViewModels;
 
 public abstract class ViewModelBase : ObservableObject {}

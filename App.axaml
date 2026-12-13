@@ -1,8 +1,8 @@
 <Application
     RequestedThemeVariant="Dark"
-    x:Class="ScreenTimeTracker.App"
+    x:Class="Pc_Cockpit.App"
     xmlns="https://github.com/avaloniaui"
-    xmlns:local="using:ScreenTimeTracker"
+    xmlns:local="using:Pc_Cockpit"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <TrayIcon.Icons>

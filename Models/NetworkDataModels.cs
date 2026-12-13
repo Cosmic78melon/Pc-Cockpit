@@ -4,9 +4,9 @@ using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Net.NetworkInformation;
-using ScreenTimeTracker.Models.Logging;
+using Pc_Cockpit.Models.Logging;
 
-namespace ScreenTimeTracker.Models;
+namespace Pc_Cockpit.Models;
 
 public class NetworkDataModels: INetworkDataModels
 {

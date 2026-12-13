@@ -6,12 +6,12 @@ using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using LiveChartsCore.Defaults;
-using ScreenTimeTracker.Data;
-using ScreenTimeTracker.Models;
-using ScreenTimeTracker.Models.Logging;
+using Pc_Cockpit.Data;
+using Pc_Cockpit.Models;
+using Pc_Cockpit.Models.Logging;
 using Tmds.DBus.Protocol;
 
-namespace ScreenTimeTracker.ViewModels;
+namespace Pc_Cockpit.ViewModels;
 
 public class CDriveStorageChart(string name, double value)
 {

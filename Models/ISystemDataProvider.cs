@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using Tmds.DBus.Protocol;
 
-namespace ScreenTimeTracker.Models;
+namespace Pc_Cockpit.Models;
 
 public interface ISystemDataProvider
 {

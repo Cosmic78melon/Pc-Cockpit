@@ -4,10 +4,10 @@ using System.IO;
 using System.Threading;
 using System.Diagnostics;
 using System.Management;
-using ScreenTimeTracker.Models.Logging;
+using Pc_Cockpit.Models.Logging;
 using Tmds.DBus.Protocol;
 
-namespace ScreenTimeTracker.Models;
+namespace Pc_Cockpit.Models;
 
 public class SystemDataProvider : ISystemDataProvider
 {
@@ -104,7 +104,7 @@ public class SystemDataProvider : ISystemDataProvider
 
                     TimeSpan uptime = DateTime.Now - process.StartTime;
 
-                    if (uptime > TimeSpan.FromSeconds(10) && !String.Equals(process.ProcessName, "TextInputHost")&& !String.Equals(process.ProcessName, "ScreenTimeTracker"))
+                    if (uptime > TimeSpan.FromSeconds(10) && !String.Equals(process.ProcessName, "TextInputHost")&& !String.Equals(process.ProcessName, "Pc_Cockpit"))
                     {
                         processNamesWithUptime.Add(
                             (process.ProcessName, uptime)

@@ -2,7 +2,7 @@
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 
-namespace ScreenTimeTracker.Views;
+namespace Pc_Cockpit.Views;
 
 public partial class ActivityPageView : UserControl
 {

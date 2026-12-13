@@ -1,7 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
-using ScreenTimeTracker.Data;
+using Pc_Cockpit.Data;
 
-namespace ScreenTimeTracker.ViewModels;
+namespace Pc_Cockpit.ViewModels;
 
 public partial class PageViewModel: ViewModelBase
 {

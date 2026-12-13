@@ -8,11 +8,11 @@ using LiveChartsCore;
 using LiveChartsCore.Kernel;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
-using ScreenTimeTracker.Data;
-using ScreenTimeTracker.Models;
+using Pc_Cockpit.Data;
+using Pc_Cockpit.Models;
 using SkiaSharp;
 
-namespace ScreenTimeTracker.ViewModels;
+namespace Pc_Cockpit.ViewModels;
 
 
 public class PiesData(string name, TimeSpan uptime)
@@ -162,7 +162,7 @@ public partial class ActivityPageViewModel: PageViewModel
         IReadOnlyDictionary<string, TimeSpan> process = _appTracker.GetTrackedProcesses();
         foreach (var (name, uptime) in process)
         {
-            if (String.Equals(name, "ScreenTimeTracker")) continue;
+            if (String.Equals(name, GlobalAppData.AppName)) continue;
             data.Add(new PiesData(name, uptime)); 
         }
         AppNameWithUpTime = data.ToArray();

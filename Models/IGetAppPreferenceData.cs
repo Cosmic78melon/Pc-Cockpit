@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace ScreenTimeTracker.Models;
+namespace Pc_Cockpit.Models;
 
 public interface IGetAppPreferenceData
 {

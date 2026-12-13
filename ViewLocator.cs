@@ -2,9 +2,9 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
-using ScreenTimeTracker.ViewModels;
+using Pc_Cockpit.ViewModels;
 
-namespace ScreenTimeTracker;
+namespace Pc_Cockpit;
 
 /// <summary>
 /// Given a view model, returns the corresponding view if possible.

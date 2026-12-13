@@ -1,4 +1,4 @@
-﻿namespace ScreenTimeTracker.Models;
+﻿namespace Pc_Cockpit.Models;
 
 public interface IGpuDataModels
 {

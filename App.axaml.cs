@@ -5,14 +5,14 @@ using System.Threading;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
-using ScreenTimeTracker.Data;
-using ScreenTimeTracker.Factory;
-using ScreenTimeTracker.Models;
-using ScreenTimeTracker.Models.Logging;
-using ScreenTimeTracker.ViewModels;
-using ScreenTimeTracker.Views;
+using Pc_Cockpit.Data;
+using Pc_Cockpit.Factory;
+using Pc_Cockpit.Models;
+using Pc_Cockpit.Models.Logging;
+using Pc_Cockpit.ViewModels;
+using Pc_Cockpit.Views;
 
-namespace ScreenTimeTracker;
+namespace Pc_Cockpit;
 
 public class App : Application
 {
@@ -116,8 +116,31 @@ public class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            if (_cts != null) _trackerService?.StopTracking(_cts);
-            desktop.Shutdown();
+            try
+            {
+                if (_cts is not null)
+                {
+                    _trackerService?.StopTracking(_cts);
+                }
+
+                var prefs = _getAppPreferenceData?.GetPreferencedata();
+                if (_trackerService is not null &&
+                    prefs is not null &&
+                    prefs.TryGetValue("DateLimit", out double dateLimit))
+                {
+                    _trackerService.LimitDataStoring(dateLimit);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ErrorLogger.systemErrorLogger(ex, nameof(App));
+            }
+            finally
+            {
+                desktop.Shutdown();
+            }
+            
         }
     }
 }

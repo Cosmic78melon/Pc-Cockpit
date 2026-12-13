@@ -2,7 +2,7 @@
 using System.IO;
 using System.Text.Json;
 
-namespace ScreenTimeTracker.Models.Logging;
+namespace Pc_Cockpit.Models.Logging;
 
 public class ErrorLogger
 {

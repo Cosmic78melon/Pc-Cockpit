@@ -1,8 +1,8 @@
 ﻿using System;
-using ScreenTimeTracker.Data;
-using ScreenTimeTracker.ViewModels;
+using Pc_Cockpit.Data;
+using Pc_Cockpit.ViewModels;
 
-namespace ScreenTimeTracker.Factory;
+namespace Pc_Cockpit.Factory;
 
 public class PageFactory
 {

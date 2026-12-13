@@ -1,11 +1,11 @@
 ﻿using System;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
-using ScreenTimeTracker.Data;
-using ScreenTimeTracker.Models;
-using ScreenTimeTracker.Models.Logging;
+using Pc_Cockpit.Data;
+using Pc_Cockpit.Models;
+using Pc_Cockpit.Models.Logging;
 
-namespace ScreenTimeTracker.ViewModels;
+namespace Pc_Cockpit.ViewModels;
 
 public class DateLimitType
 {

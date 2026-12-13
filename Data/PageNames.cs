@@ -1,4 +1,4 @@
-﻿namespace ScreenTimeTracker.Data;
+﻿namespace Pc_Cockpit.Data;
 
 public enum PageNames
 {
