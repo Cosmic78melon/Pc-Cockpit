@@ -62,6 +62,8 @@ public class App : Application
             _trackerService = services.GetRequiredService<IAppTracker>();
             if (_cts != null) _trackerService.BeginTracking(_cts);
 
+            desktop.MainWindow.ShowInTaskbar = false;
+            desktop.MainWindow.Hide();
             if (desktop.MainWindow is { } window)
             {
                 window.PropertyChanged += (_, e) =>
