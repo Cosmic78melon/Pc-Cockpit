@@ -1,11 +1,13 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <ApplicationIcon>avalonia-logo.ico</ApplicationIcon>
+        <ApplicationIcon>Assets\avalonia-logo.ico</ApplicationIcon>
         <OutputType>WinExe</OutputType>
         <TargetFramework>net8.0</TargetFramework>
         <Nullable>enable</Nullable>
         <ApplicationManifest>app.manifest</ApplicationManifest>
         <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+        
+        <Version>0.1.2</Version>
     </PropertyGroup>
 
     <ItemGroup>

@@ -8,6 +8,7 @@ using System.Runtime.InteropServices.JavaScript;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Avalonia.Threading;
 using Pc_Cockpit.Models.Logging;
 using Pc_Cockpit.ViewModels;
 
@@ -26,10 +27,16 @@ public class AppTracker: IAppTracker
     private readonly object _sync = new();
 
     private IAppActivityHistory _appActivityHistory;
+    private Task? _trackTime;
+    
+    public AppTracker(IAppActivityHistory appActivityHistory)
+    {
+        _appActivityHistory = appActivityHistory;
+    }
     
     public void BeginTracking(CancellationTokenSource cancellationToken)
     {
-        _ = TrackAppUptime(cancellationToken.Token);
+        _trackTime = TrackAppUptime(cancellationToken.Token);
     }
     
     private async Task TrackAppUptime(CancellationToken cancellationToken)
@@ -75,6 +82,10 @@ public class AppTracker: IAppTracker
                             }
                         }
                     }
+                    catch (OperationCanceledException)
+                    {
+                        // Expected during shutdown.
+                    }
                     catch (Exception ex)
                     {
                         ErrorLogger.systemErrorLogger(ex, nameof(TrackAppUptime));
@@ -87,15 +98,53 @@ public class AppTracker: IAppTracker
             ErrorLogger.systemErrorLogger(opex, "Track App Uptime OperationCanceledException error");
         }
     }
-    public void StopTracking(CancellationTokenSource cancellationToken)
+
+    public async Task WriteActivityData(CancellationToken cancellationToken)
     {
-        lock (_sync)
+        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(6));
+        try
         {
-            PcDataAndActivityLoggers.WriteUserActivityLogger(Processes);
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                lock (_sync)
+                {
+                    PcDataAndActivityLoggers.WriteUserActivityLogger(Processes);
+                }
+            }
         }
-        cancellationToken?.Cancel();
-        cancellationToken?.Dispose(); 
+        catch (OperationCanceledException)
+                {
+                    // Expected during shutdown.
+                }
+        catch (Exception ex)
+        {
+            ErrorLogger.systemErrorLogger(ex, nameof(WriteActivityData));
+        }
     }
+        
+    public async Task StopTracking(CancellationTokenSource cancellationToken)
+    {
+        cancellationToken?.Cancel();
+        
+        if (_trackTime != null)
+            await _trackTime;
+
+        if (App._activityTask != null)
+            await App._activityTask;
+
+        try
+        {
+            lock (_sync)
+            {
+                PcDataAndActivityLoggers.WriteUserActivityLogger(Processes);
+            }
+        }
+        finally
+        {
+            cancellationToken?.Dispose(); 
+        }
+    }
+    
     
     public IReadOnlyDictionary<string, TimeSpan> GetTrackedProcesses()
     {

@@ -167,5 +167,4 @@ public partial class ActivityPageViewModel: PageViewModel
         }
         AppNameWithUpTime = data.ToArray();
     }
-    
 }

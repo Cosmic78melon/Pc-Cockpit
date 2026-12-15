@@ -131,10 +131,6 @@ public partial class HomePageViewModel: PageViewModel
                 });
             }
         }
-        catch (OperationCanceledException)
-        {
-            //
-        }
         catch (Exception ex)
         {
             ErrorLogger.systemErrorLogger(ex, nameof(StartPollingLoopAsync));
@@ -181,15 +177,15 @@ public partial class HomePageViewModel: PageViewModel
                     TotalCdrive = cDriveTask["C:\\"]["Total Space"];
                     Data =
                     [
-                        new("In Use", (TotalCdrive - CDriveSpaceLeft)),
-                        new("Space Left", CDriveSpaceLeft)
+                        new("Allocated space", (TotalCdrive - CDriveSpaceLeft)),
+                        new("Available Space", CDriveSpaceLeft)
                     ];
                 });
             } while (await timer.WaitForNextTickAsync(cancellationToken));
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // ? placeholder For Saving LOGS
+            ErrorLogger.systemErrorLogger(ex, nameof(CdriveDataUpdateLoopAsync));
         }
     }
 
@@ -239,9 +235,9 @@ public partial class HomePageViewModel: PageViewModel
                 });
             }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // ? placeholder For Saving LOGS
+            ErrorLogger.systemErrorLogger(ex, nameof(UpTimeDataUpdateLoopAsync));
         }
     }
     
