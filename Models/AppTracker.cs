@@ -66,10 +66,9 @@ public class AppTracker: IAppTracker
                         
                         if (string.Equals(procName, currentAppName, StringComparison.OrdinalIgnoreCase) ||
                             (!string.IsNullOrWhiteSpace(GlobalAppData.AppName) &&
-                             string.Equals(procName, GlobalAppData.AppName, StringComparison.OrdinalIgnoreCase)))
-                        {
-                            continue;
-                        }
+                             string.Equals(procName, GlobalAppData.AppName, StringComparison.OrdinalIgnoreCase))) continue;
+                        
+                        
                         lock(_sync)
                         {
                             if (Processes.ContainsKey(proc.ProcessName))
@@ -101,7 +100,7 @@ public class AppTracker: IAppTracker
 
     public async Task WriteActivityData(CancellationToken cancellationToken)
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(6));
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(30));
         try
         {
             while (await timer.WaitForNextTickAsync(cancellationToken))
@@ -113,9 +112,9 @@ public class AppTracker: IAppTracker
             }
         }
         catch (OperationCanceledException)
-                {
-                    // Expected during shutdown.
-                }
+        {
+            // Expected during shutdown.
+        }
         catch (Exception ex)
         {
             ErrorLogger.systemErrorLogger(ex, nameof(WriteActivityData));

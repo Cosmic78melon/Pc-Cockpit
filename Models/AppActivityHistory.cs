@@ -11,11 +11,6 @@ public class AppActivityHistory: IAppActivityHistory
 {
     public Dictionary<string, Dictionary<string, TimeSpan>> GetAppActivitieHistory()
     {
-        /*
-         * <Summery>
-         * Gets the history of  app activity 
-         * </Summery>
-         */
         try
         {
             if (!File.Exists(GlobalAppData.AppActivityUsageLogAddress))
@@ -27,7 +22,7 @@ public class AppActivityHistory: IAppActivityHistory
                 return new Dictionary<string, Dictionary<string, TimeSpan>>();
 
             // Gets JSON string and Converts it into Dictionary but Timespan is integer 
-            var activityData = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, TimeSpan>>>(jsonString);
+            var activityData = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, double>>>(jsonString);
 
             if (activityData == null)
                 return new Dictionary<string, Dictionary<string, TimeSpan>>();
@@ -37,7 +32,7 @@ public class AppActivityHistory: IAppActivityHistory
             return activityData.ToDictionary(outer => outer.Key,
                 outer => outer.Value.ToDictionary(
                     inner => inner.Key,
-                    inner => inner.Value));
+                    inner => TimeSpan.FromMinutes(inner.Value)));
         }
         catch (Exception ex)
         {

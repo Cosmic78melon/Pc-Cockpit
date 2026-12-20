@@ -16,7 +16,7 @@ public class PcDataAndActivityLoggers
             string filePath = GlobalAppData.AppActivityUsageLogAddress;
             string date = DateTime.Now.ToString("yyyy-MM-dd");
 
-            Dictionary<string, Dictionary<string, long>> usageData = [];
+            Dictionary<string, Dictionary<string, double>> usageData = [];
 
             if (File.Exists(filePath))
             {
@@ -27,7 +27,7 @@ public class PcDataAndActivityLoggers
                 }
                 else
                 {
-                    usageData = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, long>>>(existingJson) ?? [];
+                    usageData = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, double>>>(existingJson) ?? [];
                 }
             }
 
