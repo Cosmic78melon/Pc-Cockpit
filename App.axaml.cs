@@ -136,7 +136,7 @@ public class App : Application
                 prefs != null &&
                 prefs.TryGetValue("DateLimit", out double dateLimit))
             {
-                _trackerService.LimitDataStoring(dateLimit);
+               _ = _trackerService.LimitDataStoring(dateLimit, _cts.Token);
             }
         }
         catch (Exception ex)

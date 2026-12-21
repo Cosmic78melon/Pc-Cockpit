@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.JavaScript;
+using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -150,35 +151,48 @@ public class AppTracker: IAppTracker
         lock (_sync) return Processes;
     }
 
-    public bool LimitDataStoring(double TotalDays)
+    public async Task<bool> LimitDataStoring(double totalDays, CancellationToken cts)
     {
-        Dictionary<string, Dictionary<string, TimeSpan>> appUsageHistory = _appActivityHistory.GetAppActivitieHistory();
-        DateTime todaysDate = DateTime.Now;
         try
         {
-            List<string> expiredDate = [];
-            foreach (var (date, _) in appUsageHistory)
+            using var timer = new PeriodicTimer(TimeSpan.FromHours(5));
+            while (await timer.WaitForNextTickAsync(cts))
             {
-                DateTime isSixMonths = DateTime.ParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture);
-                if ((todaysDate - isSixMonths).TotalDays > TotalDays)
+                if (totalDays <= 0 || double.IsNaN(totalDays) || double.IsInfinity(totalDays)) return false;
+
+                if (!File.Exists(GlobalAppData.AppActivityUsageLogAddress)) return true;
+
+                Dictionary<string, Dictionary<string, TimeSpan>> appUsageHistory = _appActivityHistory.GetAppActivitieHistory();
+
+                if (appUsageHistory.Count == 0) return true;
+
+                DateTime today = DateTime.Today;
+                List<string> expiredDates = [];
+
+                foreach (string date in appUsageHistory.Keys)
                 {
-                    expiredDate.Add(date);
+                    if (!DateTime.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime entryDate)) continue;
+
+                    if ((today - entryDate).TotalDays >= totalDays) expiredDates.Add(date);
+                }
+
+                if (expiredDates.Count == 0) return true;
+
+                foreach (string date in expiredDates) appUsageHistory.Remove(date);
+
+                lock (_sync)
+                {
+                    string json = JsonSerializer.Serialize(appUsageHistory, new JsonSerializerOptions{ WriteIndented = true });
+                    File.WriteAllText(GlobalAppData.AppActivityUsageLogAddress, json);
+                    return true;
                 }
             }
-            
-            foreach(string date in expiredDate)
-            {
-                appUsageHistory.Remove(date);
-            }
-
-            string json = JsonSerializer.Serialize(appUsageHistory, new JsonSerializerOptions { WriteIndented = true });
-            File.WriteAllText(GlobalAppData.AppActivityUsageLogAddress, json);
-            return true;
         }
         catch (Exception ex)
         {
             ErrorLogger.systemErrorLogger(ex, nameof(LimitDataStoring));
             return false;
         }
+        return false;
     }
 }

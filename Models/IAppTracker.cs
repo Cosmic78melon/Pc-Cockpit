@@ -10,6 +10,6 @@ public interface IAppTracker
     public void BeginTracking(CancellationTokenSource cancellationToken);
     public Task StopTracking(CancellationTokenSource cancellationToken);
     public IReadOnlyDictionary<string, TimeSpan> GetTrackedProcesses();
-    public bool LimitDataStoring(double TotalDays);
+    public Task<bool> LimitDataStoring(double TotalDays, CancellationToken ctsToken);
     public Task WriteActivityData(CancellationToken cancellationToken);
 }

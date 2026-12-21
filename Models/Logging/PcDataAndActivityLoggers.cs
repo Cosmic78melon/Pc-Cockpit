@@ -13,30 +13,29 @@ public class PcDataAndActivityLoggers
     {
         try
         {
-            string filePath = GlobalAppData.AppActivityUsageLogAddress;
             string date = DateTime.Now.ToString("yyyy-MM-dd");
 
-            Dictionary<string, Dictionary<string, double>> usageData = [];
+            Dictionary<string, Dictionary<string, double>>? usageData = [];
 
-            if (File.Exists(filePath))
+            if (File.Exists(GlobalAppData.AppActivityUsageLogAddress))
             {
-                string existingJson = File.ReadAllText(filePath);
-                if (string.IsNullOrEmpty(existingJson))
+                var existingJson = File.ReadAllText(GlobalAppData.AppActivityUsageLogAddress);
+                if (string.IsNullOrEmpty(existingJson) || string.IsNullOrWhiteSpace(existingJson))
                 {
                     usageData = [];
                 }
                 else
                 {
-                    usageData = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, double>>>(existingJson) ?? [];
+                    usageData = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, double>>>(existingJson);
                 }
             }
 
-            if (!usageData.ContainsKey(date))
+            if (usageData != null && !usageData.ContainsKey(date))
                 usageData[date] = [];
 
             foreach (var (name, uptime) in Processes)
             {
-                long seconds = Convert.ToInt32(uptime.TotalSeconds);
+                double seconds = uptime.TotalSeconds;
                 if (String.Equals(name, GlobalAppData.AppName)) continue;
                 
                 usageData[date][name] = usageData[date].GetValueOrDefault(name, 0) + seconds;
@@ -51,7 +50,7 @@ public class PcDataAndActivityLoggers
                 new JsonSerializerOptions { WriteIndented = true }
             );
 
-            File.WriteAllText(filePath, json);
+            File.WriteAllText(GlobalAppData.AppActivityUsageLogAddress, json);
         }
         catch (Exception ex)
         {
