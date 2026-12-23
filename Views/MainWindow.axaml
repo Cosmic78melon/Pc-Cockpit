@@ -1,7 +1,7 @@
 <Window
     Background="{DynamicResource Primary_SideMenu_Color}"
     Icon="/Assets/avalonia-logo.ico"
-    Title="System Cockpit"
+    Title="{Binding Title}"
     WindowState="Minimized"
     d:DesignHeight="720 "
     d:DesignWidth="1280"

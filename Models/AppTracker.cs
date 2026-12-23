@@ -25,7 +25,7 @@ public class AppTracker: IAppTracker
     private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint getProcessId);
     
     public static Dictionary<string, TimeSpan> Processes = new();
-    private readonly object _sync = new();
+    
 
     private IAppActivityHistory _appActivityHistory;
     private Task? _trackTime;
@@ -70,7 +70,7 @@ public class AppTracker: IAppTracker
                              string.Equals(procName, GlobalAppData.AppName, StringComparison.OrdinalIgnoreCase))) continue;
                         
                         
-                        lock(_sync)
+                        lock(GlobalAppData._sync)
                         {
                             if (Processes.ContainsKey(proc.ProcessName))
                             {
@@ -106,7 +106,7 @@ public class AppTracker: IAppTracker
         {
             while (await timer.WaitForNextTickAsync(cancellationToken))
             {
-                lock (_sync)
+                lock (GlobalAppData._sync)
                 {
                     PcDataAndActivityLoggers.WriteUserActivityLogger(Processes);
                 }
@@ -134,7 +134,7 @@ public class AppTracker: IAppTracker
 
         try
         {
-            lock (_sync)
+            lock (GlobalAppData._sync)
             {
                 PcDataAndActivityLoggers.WriteUserActivityLogger(Processes);
             }
@@ -148,14 +148,14 @@ public class AppTracker: IAppTracker
     
     public IReadOnlyDictionary<string, TimeSpan> GetTrackedProcesses()
     {
-        lock (_sync) return Processes;
+        lock (GlobalAppData._sync) return Processes;
     }
 
     public async Task<bool> LimitDataStoring(double totalDays, CancellationToken cts)
     {
         try
         {
-            using var timer = new PeriodicTimer(TimeSpan.FromHours(5));
+            using var timer = new PeriodicTimer(TimeSpan.FromHours(6));
             while (await timer.WaitForNextTickAsync(cts))
             {
                 if (totalDays <= 0 || double.IsNaN(totalDays) || double.IsInfinity(totalDays)) return false;
@@ -180,7 +180,7 @@ public class AppTracker: IAppTracker
 
                 foreach (string date in expiredDates) appUsageHistory.Remove(date);
 
-                lock (_sync)
+                lock (GlobalAppData._sync)
                 {
                     string json = JsonSerializer.Serialize(appUsageHistory, new JsonSerializerOptions{ WriteIndented = true });
                     File.WriteAllText(GlobalAppData.AppActivityUsageLogAddress, json);

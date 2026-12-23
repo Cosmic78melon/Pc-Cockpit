@@ -5,6 +5,7 @@ namespace Pc_Cockpit.Models;
 
 public static class GlobalAppData
 {
+    public static readonly object _sync = new();
     public static string AppName = "PC_Cockpit";
     private static string LocalFolderDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppName);
     public static string AppErrorLogAddress = Path.Combine(LocalFolderDir, "Error_temporary.json");

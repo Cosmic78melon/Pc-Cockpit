@@ -1,4 +1,5 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System.Reflection;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Pc_Cockpit.Data;
 using Pc_Cockpit.Factory;
@@ -12,6 +13,8 @@ public partial class MainWindowViewModel : PageViewModel
     [NotifyPropertyChangedFor(nameof(ActivityPageIsActive))]
     [NotifyPropertyChangedFor(nameof(IsSettingsPageActive))]
     public PageViewModel _currentPage;
+    
+    [ObservableProperty] public string _title = string.Empty;
 
 
     // Active Status
@@ -23,6 +26,12 @@ public partial class MainWindowViewModel : PageViewModel
     public MainWindowViewModel(PageFactory pageFactory)
     {
         _pageFactory = pageFactory;
+        
+        var version = Assembly.GetEntryAssembly()?
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
+            .InformationalVersion;
+
+        Title = $"PC Cockpit  {version?.Split('+')[0]}";
         GotoHomePage();
     }
 

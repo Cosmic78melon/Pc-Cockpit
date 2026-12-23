@@ -13,6 +13,7 @@ public class AppActivityHistory: IAppActivityHistory
     {
         try
         {
+            
             if (!File.Exists(GlobalAppData.AppActivityUsageLogAddress))
                 return new Dictionary<string, Dictionary<string, TimeSpan>>();
 
@@ -21,18 +22,18 @@ public class AppActivityHistory: IAppActivityHistory
             if (string.IsNullOrEmpty(jsonString))
                 return new Dictionary<string, Dictionary<string, TimeSpan>>();
 
-            // Gets JSON string and Converts it into Dictionary but Timespan is integer 
-            var activityData = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, double>>>(jsonString);
+            lock(GlobalAppData._sync)
+            {
+                var activityData = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, double>>>(jsonString);
 
-            if (activityData == null)
-                return new Dictionary<string, Dictionary<string, TimeSpan>>();
-
-
-            // Converts JSON integer to timespan 
-            return activityData.ToDictionary(outer => outer.Key,
-                outer => outer.Value.ToDictionary(
-                    inner => inner.Key,
-                    inner => TimeSpan.FromMinutes(inner.Value)));
+                if (activityData == null)
+                    return new Dictionary<string, Dictionary<string, TimeSpan>>();
+                
+                return activityData.ToDictionary(outer => outer.Key,
+                    outer => outer.Value.ToDictionary(
+                        inner => inner.Key,
+                        inner => TimeSpan.FromMinutes(inner.Value)));
+            }
         }
         catch (Exception ex)
         {
