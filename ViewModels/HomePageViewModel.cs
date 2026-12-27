@@ -48,6 +48,7 @@ public partial class HomePageViewModel: PageViewModel
     [ObservableProperty] private string _machineName = String.Empty; 
     [ObservableProperty] private string _osName = String.Empty; 
     [ObservableProperty] private string _ipAddress = String.Empty;
+    [ObservableProperty] private string _netWorktType = String.Empty;
     public Func<DateTime, string> LabelsFormatter { get; } = Formatter;
     public object Sync { get; } = new object();
     
@@ -85,7 +86,7 @@ public partial class HomePageViewModel: PageViewModel
         MachineName = systemInformationProvider.GetMachineName();
         OsName = systemInformationProvider.GetOsVersion();
         IpAddress = _networkDataModels.GetIpAddress();
-        
+        NetWorktType = _networkDataModels.GetConnectionType().ToString();
         _ = StartPollingLoopAsync(_cts.Token, SelectedNetworkSpeedType);
         _ = CdriveDataUpdateLoopAsync(_cts.Token);
         _ = UpTimeDataUpdateLoopAsync(_cts.Token);
@@ -124,7 +125,7 @@ public partial class HomePageViewModel: PageViewModel
                         DisplayCpuData = UpdateDataList(cpuTask.Result, CpuLoadData, now);
                         DisplayGpuData = UpdateDataList(gpuTask.Result, GpuLoadData, now);
                         DisplayRamData = UpdateDataList(ramTask.Result, RamLoadData, now);
-                        DisplayNetWorkSpeed = $"{UpdateDataList(netTask.Result,NetworkSpeed,now, false)}Mbps";
+                        DisplayNetWorkSpeed = $"{UpdateDataList(netTask.Result,NetworkSpeed,now, false)} Mbps";
                         
                         Seperators = GetSeparators();
                     }

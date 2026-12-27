@@ -85,16 +85,14 @@ public partial class ActivityPageViewModel: PageViewModel
     private void ActivitySummeryProvider()
     {
         IReadOnlyDictionary<string, TimeSpan> processes = _appTracker.GetTrackedProcesses();
-
-        TimeSpan total = default;
-        foreach (var (_, upTime) in processes)
+        if (TotalAppOpened <= 0)
         {
-            total += upTime;
+            TotalAppOpened = 0;
         }
-
-        TotalHourUsed = $"{Math.Round(total.TotalHours)}H:{Math.Round(total.TotalMinutes)}M:{Math.Round(total.TotalSeconds)}S";
-        TotalAppOpened = processes.Count -1;
-        if (TotalAppOpened < 0) TotalAppOpened = 0;
+        else
+        {
+            TotalAppOpened = processes.Count -1;
+        }
         
         Dictionary<string, Dictionary<string, TimeSpan>> appUsagesHistory =
             _appActivityHistory.GetAppActivitieHistory();
@@ -105,18 +103,22 @@ public partial class ActivityPageViewModel: PageViewModel
         {
             foreach (var (name, upTime) in infos)
             {
-                if (string.Equals(name, "Total", StringComparison.OrdinalIgnoreCase)) continue;
+                if (string.Equals(name, "Total", StringComparison.OrdinalIgnoreCase))
+                {
+                    TotalHourUsed = $"{Math.Round(upTime.TotalHours)}H:{Math.Round(upTime.TotalMinutes, 2)}M:{Math.Round(upTime.TotalSeconds, 2)}S";
+                }
                 
-                if (upTime >= highestTime)
+                if (upTime >= highestTime && !string.Equals(name, "Total", StringComparison.OrdinalIgnoreCase))
                 {
                     appName =  name;
                     highestTime = upTime;
                 }
             }
         }
-        HighestUsage = $"{appName}: {Math.Round(highestTime.TotalHours)}H:{Math.Round(highestTime.TotalMinutes)}M:{Math.Round(highestTime.TotalSeconds)}S";
+        HighestUsage = $"{appName}: {Math.Round(highestTime.TotalHours, 2)}H :{Math.Round(highestTime.TotalMinutes, 2)}M :{Math.Round(highestTime.TotalSeconds,2 )}S";
+        
     }
-
+    
     private void GetAppHistory()
     {
         Dictionary<string, Dictionary<string, TimeSpan>> appPastUsages =

@@ -13,17 +13,16 @@ public class AppActivityHistory: IAppActivityHistory
     {
         try
         {
-            
             if (!File.Exists(GlobalAppData.AppActivityUsageLogAddress))
                 return new Dictionary<string, Dictionary<string, TimeSpan>>();
 
-            string jsonString = File.ReadAllText(GlobalAppData.AppActivityUsageLogAddress);
-
-            if (string.IsNullOrEmpty(jsonString))
-                return new Dictionary<string, Dictionary<string, TimeSpan>>();
 
             lock(GlobalAppData._sync)
             {
+                string jsonString = File.ReadAllText(GlobalAppData.AppActivityUsageLogAddress);
+
+                if (string.IsNullOrEmpty(jsonString))
+                    return new Dictionary<string, Dictionary<string, TimeSpan>>();
                 var activityData = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, double>>>(jsonString);
 
                 if (activityData == null)
@@ -31,8 +30,8 @@ public class AppActivityHistory: IAppActivityHistory
                 
                 return activityData.ToDictionary(outer => outer.Key,
                     outer => outer.Value.ToDictionary(
-                        inner => inner.Key,
-                        inner => TimeSpan.FromMinutes(inner.Value)));
+                        inner => inner.Key.ToString(),
+                        inner => TimeSpan.FromSeconds(inner.Value)));
             }
         }
         catch (Exception ex)

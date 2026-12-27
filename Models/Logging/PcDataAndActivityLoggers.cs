@@ -35,22 +35,25 @@ public class PcDataAndActivityLoggers
 
             foreach (var (name, uptime) in Processes)
             {
-                double seconds = uptime.TotalSeconds;
-                if (String.Equals(name, GlobalAppData.AppName)) continue;
+                double seconds = Convert.ToDouble(uptime.TotalSeconds);
+                if (String.Equals(name, GlobalAppData.AppName, StringComparison.OrdinalIgnoreCase)) continue;
                 
-                usageData[date][name] = usageData[date].GetValueOrDefault(name, 0) + seconds;
+                usageData[date][name] = seconds;
+                
             }
 
             // Recalculate total usage for this date
             usageData[date]["Total"] = usageData[date].Where(x => x.Key != "Total").Sum(x => x.Value);
 
-            // Save the JSON
-            string json = JsonSerializer.Serialize(
-                usageData,
-                new JsonSerializerOptions { WriteIndented = true }
-            );
-
-            File.WriteAllText(GlobalAppData.AppActivityUsageLogAddress, json);
+            lock (GlobalAppData._sync)
+            {
+                string json = JsonSerializer.Serialize(
+                    usageData,
+                    new JsonSerializerOptions { WriteIndented = true }
+                );
+                
+                File.WriteAllText(GlobalAppData.AppActivityUsageLogAddress, json);
+            }
         }
         catch (Exception ex)
         {

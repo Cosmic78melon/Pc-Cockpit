@@ -63,7 +63,7 @@ public class AppTracker: IAppTracker
                     try
                     {
                         Process proc = Process.GetProcessById((int)processId);
-                        string procName = proc.ProcessName;
+                        string procName = proc.MainModule?.FileVersionInfo.FileDescription ?? proc.ProcessName;
                         
                         if (string.Equals(procName, currentAppName, StringComparison.OrdinalIgnoreCase) ||
                             (!string.IsNullOrWhiteSpace(GlobalAppData.AppName) &&

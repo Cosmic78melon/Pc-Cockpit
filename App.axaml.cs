@@ -99,14 +99,11 @@ public class App : Application
                     }
                 };
 
-                // Handle the normal window close button.
-                window.Closing += async (_, e) =>
+                window.Closing += (_, e) =>
                 {
-                    if (!_allowWindowClose)
-                    {
-                        e.Cancel = true;
-                        await ShutdownAppAsync(desktop);
-                    }
+                    e.Cancel = true;
+                    window.ShowInTaskbar = false;
+                    window.Hide();
                 };
             }
         }

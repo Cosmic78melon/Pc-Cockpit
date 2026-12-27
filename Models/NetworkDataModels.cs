@@ -11,6 +11,28 @@ namespace Pc_Cockpit.Models;
 public class NetworkDataModels: INetworkDataModels
 {
 
+    [Obsolete("Obsolete")]
+    public bool IsNetworkAvalaible()
+    {
+        try
+        {
+            string url = "http://google.com/generate_204";
+            using (var client = new WebClient())
+            {
+                using (client.OpenRead(url))
+                {
+                    return true;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorLogger.systemErrorLogger(ex, nameof(IsNetworkAvalaible));
+        }
+
+        return false;
+    }
+
     private double ByteToMegabits(long bytes)
     {
         return (bytes * 8.0) / 1_000_000;
@@ -32,6 +54,7 @@ public class NetworkDataModels: INetworkDataModels
     {
         try
         {
+            if (!IsNetworkAvalaible()) return 0.0;
             var activeAdapter = GetActiveNetworkAdapter();
             if (activeAdapter == null)
                 return 0.0;
@@ -62,7 +85,7 @@ public class NetworkDataModels: INetworkDataModels
             _lastTimestampTicks = nowTicks;
 
             double bytesPerSecond = deltaBytes / elapsedSeconds;
-            double mbps = ByteToMegabits((long) bytesPerSecond);
+            double mbps = ByteToMegabits((long) bytesPerSecond) * 8.0;
             return Math.Round(mbps, 3);
         }
         catch (Exception ex)
@@ -76,6 +99,8 @@ public class NetworkDataModels: INetworkDataModels
     {
         try
         {
+            if (!IsNetworkAvalaible()) return 0.0;
+            
             WebClient wc = new WebClient();
             DateTime dt0 = DateTime.Now;
             byte[] data = wc.DownloadData("https://google.com/");
@@ -84,7 +109,7 @@ public class NetworkDataModels: INetworkDataModels
             if (totalSeconds > 0)
             {
                 double megabits = ByteToMegabits(data.Length);
-                double speedMbps = megabits / totalSeconds;
+                double speedMbps = (megabits / totalSeconds) * 8.0;
                 return speedMbps;
             }
         }
@@ -99,6 +124,7 @@ public class NetworkDataModels: INetworkDataModels
     {
         try
         {
+            if (!IsNetworkAvalaible()) return "No Internet";
             var host = Dns.GetHostEntry(Dns.GetHostName());
 
             foreach (var ip in host.AddressList)
@@ -114,5 +140,54 @@ public class NetworkDataModels: INetworkDataModels
             ErrorLogger.systemErrorLogger(ex, nameof(GetIpAddress));
         }
         return "No Network Adapters Found";
+    }
+
+    [Obsolete("Obsolete")]
+    public GlobalAppData.ConnectionType GetConnectionType()
+    {
+        try
+        {
+            if (!IsNetworkAvalaible())
+            {
+                return GlobalAppData.ConnectionType.None;
+            }
+            
+            var activeInterfaces = NetworkInterface.GetAllNetworkInterfaces()
+                .Where(ni => ni.OperationalStatus == OperationalStatus.Up &&
+                             ni.NetworkInterfaceType != NetworkInterfaceType.Loopback &&
+                             ni.NetworkInterfaceType != NetworkInterfaceType.Tunnel &&
+                             ni.GetIPProperties().GatewayAddresses.Any());
+            
+            foreach(var ni in activeInterfaces)
+            {
+                if (ni.NetworkInterfaceType == NetworkInterfaceType.Ethernet || ni.NetworkInterfaceType == NetworkInterfaceType.Ethernet3Megabit || 
+                    ni.NetworkInterfaceType == NetworkInterfaceType.FastEthernetFx || ni.NetworkInterfaceType == NetworkInterfaceType.FastEthernetT ||
+                    ni.NetworkInterfaceType == NetworkInterfaceType.GigabitEthernet)
+                {
+                    return GlobalAppData.ConnectionType.Ethernet;
+                }
+                
+                if (ni.NetworkInterfaceType == NetworkInterfaceType.Wireless80211)
+                {
+                    string desc = ni.Description.ToLower();
+                    if (desc.Contains("remote ndis") || desc.Contains("apple mobile device"))
+                        return GlobalAppData.ConnectionType.Hotspot;
+
+                    var gateways = ni.GetIPProperties().GatewayAddresses
+                        .Select(g => g.Address.ToString());
+
+                    var enumerable = gateways as string[] ?? gateways.ToArray();
+                    if (enumerable.Contains("172.20.10.1") || enumerable.Contains("192.168.43.1"))
+                        return GlobalAppData.ConnectionType.Hotspot;
+
+                    return GlobalAppData.ConnectionType.Wifi;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorLogger.systemErrorLogger(ex, nameof(GetConnectionType));
+        }
+        return GlobalAppData.ConnectionType.Other;
     }
 }

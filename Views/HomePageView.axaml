@@ -400,7 +400,7 @@
                             <Image
                                 Grid.Column="0"
                                 Height="44"
-                                Source="../Assets/Icons/ram.png"
+                                Source="../Assets/Icons/network.png"
                                 VerticalAlignment="Center"
                                 Width="44" />
                             <Grid
@@ -411,7 +411,7 @@
                                 <TextBlock
                                     Foreground="{DynamicResource LightGrayColor}"
                                     Grid.Row="0"
-                                    Text="Ethernet" />
+                                    Text="{Binding NetWorktType}" />
 
                                 <TextBlock
                                     Foreground="White"
