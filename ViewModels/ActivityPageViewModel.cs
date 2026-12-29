@@ -60,9 +60,7 @@ public partial class ActivityPageViewModel: PageViewModel
     {
         int  i = point.Index;
         TimeSpan duration = TimeSpan.FromSeconds(TimeBeingUsed[i]);
-        double hours = Math.Round(duration.TotalHours, 2);
-        double min = Math.Round(duration.TotalMinutes, 2);
-        return $"{hours}H : {min}M";
+        return $"{(int)duration.TotalHours:D2}:{duration.Minutes:D2}:{duration.Seconds:D2}";
     };
 
     [ObservableProperty] private int _totalAppOpened;
@@ -73,7 +71,6 @@ public partial class ActivityPageViewModel: PageViewModel
     // ? This function Converts it's app history into minutes so don't worry don't touch it check: 85:70
     
     
-    // ! the top 5 app doesn't update
     private void GetTopFiveAppData() 
     {
         string date = DateTime.Now.ToString("yyyy-MM-dd");
@@ -93,7 +90,7 @@ public partial class ActivityPageViewModel: PageViewModel
 
         // Here the function calls the variable
         AppNames = fiveMostUsedApps.Select(k => k.Key).ToArray();
-        TimeBeingUsed = fiveMostUsedApps.Select(x => Math.Round(x.Value.TotalMinutes, 2)).ToArray();
+        TimeBeingUsed = fiveMostUsedApps.Select(x => Math.Round(x.Value.TotalSeconds, 2)).ToArray();
         value2 = new double[TimeBeingUsed.Length];
     }
     
@@ -125,7 +122,7 @@ public partial class ActivityPageViewModel: PageViewModel
                 }
             }
         }
-        HighestAppUsage = $"{appName}: {Math.Round(mostUsedApp.TotalHours, 2)}H :{Math.Round(mostUsedApp.TotalMinutes, 2)}M :{Math.Round(mostUsedApp.TotalSeconds, 2)}S";
+        HighestAppUsage = $"{appName}: {Math.Round(mostUsedApp.TotalHours, 1)}H :{Math.Round(mostUsedApp.TotalMinutes, 1)}M :{Math.Round(mostUsedApp.TotalSeconds, 2)}S";
         
     }
     
