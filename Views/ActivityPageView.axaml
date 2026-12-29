@@ -105,7 +105,7 @@
                                 FontWeight="SemiBold"
                                 Foreground="#f3f4f6"
                                 Grid.Row="1"
-                                Text="{Binding HighestUsage}"
+                                Text="{Binding HighestAppUsage}"
                                 TextWrapping="Wrap" />
                         </Grid>
                     </Border>
@@ -180,20 +180,20 @@
                         ColumnDefinitions="Auto,*"
                         ColumnSpacing="10"
                         Grid.Row="0">
-                        <Image
+                        <TextBlock
+                            FontSize="50"
+                            FontWeight="ExtraBold"
                             Grid.Column="0"
-                            Height="44"
-                            Source="../Assets/Icons/system.png"
-                            VerticalAlignment="Center"
-                            Width="44" />
+                            Text="#5"
+                            VerticalAlignment="Center" />
                         <StackPanel
                             Grid.Column="1"
                             Orientation="Vertical"
                             VerticalAlignment="Center">
-                            <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Top 5 Most used Apps" />
+                            <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Most used Apps" />
                             <TextBlock
                                 Foreground="White"
-                                Text="This Gets the current top 5 most used apps"
+                                Text="This Gets the current top used apps"
                                 TextWrapping="Wrap" />
                         </StackPanel>
                     </Grid>
@@ -209,17 +209,20 @@
                         <lvc:CartesianChart Height="300">
 
                             <lvc:CartesianChart.Series>
-                                <lvc:XamlColumnSeries Values="{Binding Values1}" />
-                                <lvc:XamlColumnSeries Fill="{x:Null}" Values="{Binding Values2}" />
+                                <lvc:XamlColumnSeries Values="{Binding TimeBeingUsed}" />
+                                <lvc:XamlColumnSeries
+                                    Fill="{x:Null}"
+                                    Values="{Binding value2}"
+                                    YToolTipLabelFormatter="{Binding TopAppsTooltipFormatter}" />
                             </lvc:CartesianChart.Series>
 
                             <lvc:CartesianChart.XAxes>
-                                <lvc:XamlAxis AxisName="Top 5 Apps" Labels="{Binding Labels}" />
+                                <lvc:XamlAxis AxisName="Top 5 Apps" Labels="{Binding AppNames}" />
                             </lvc:CartesianChart.XAxes>
 
                             <lvc:CartesianChart.YAxes>
                                 <lvc:XamlAxis
-                                    AxisName="Time (In Minutes)"
+                                    AxisName="Time"
                                     Labeler="{Binding Labeler}"
                                     LabelsPaint="{lvc:SolidColorPaint Color='#696969',
                                                                       FontFamily='Arial',
@@ -244,17 +247,17 @@
                         ColumnDefinitions="Auto,*"
                         ColumnSpacing="10"
                         Grid.Row="0">
-                        <Image
+                        <TextBlock
+                            FontSize="30"
+                            FontWeight="ExtraBold"
                             Grid.Column="0"
-                            Height="44"
-                            Source="../Assets/Icons/system.png"
-                            VerticalAlignment="Center"
-                            Width="44" />
+                            Text="History"
+                            VerticalAlignment="Center" />
                         <StackPanel
                             Grid.Column="1"
                             Orientation="Vertical"
                             VerticalAlignment="Center">
-                            <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Prevoius History" />
+                            <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Previous History" />
                             <TextBlock
                                 Foreground="White"
                                 Text="Past history of all the apps that was opened"
@@ -269,7 +272,7 @@
                         Orientation="Vertical"
                         Spacing="6"
                         VerticalAlignment="Stretch">
-                        <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Based On Time(In Minutes)" />
+                        <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Based On Time (In Minutes)" />
                         <lvc:CartesianChart
                             Height="300"
                             HorizontalAlignment="Stretch"

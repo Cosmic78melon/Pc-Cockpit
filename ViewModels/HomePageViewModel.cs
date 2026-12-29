@@ -85,7 +85,7 @@ public partial class HomePageViewModel: PageViewModel
         RamDetails = $"{_ramType} {_ramSpeed}";
         MachineName = systemInformationProvider.GetMachineName();
         OsName = systemInformationProvider.GetOsVersion();
-        IpAddress = _networkDataModels.GetIpAddress();
+        // IpAddress = _networkDataModels.GetIpAddress();
         NetWorktType = _networkDataModels.GetConnectionType().ToString();
         _ = StartPollingLoopAsync(_cts.Token, SelectedNetworkSpeedType);
         _ = CdriveDataUpdateLoopAsync(_cts.Token);

@@ -33,6 +33,7 @@ public partial class ActivityPageViewModel: PageViewModel
     private readonly IAppTracker _appTracker;
     private readonly IAppActivityHistory _appActivityHistory;
     
+    // Calls the fucntion everytime the page starts
     public ActivityPageViewModel(IAppTracker appTracker, IAppActivityHistory appActivityHistory)
     {
         PageNames = PageNames.Activity;
@@ -46,20 +47,33 @@ public partial class ActivityPageViewModel: PageViewModel
     }
     
     public PiesData[] AppNameWithUpTime { get; set; }
-    public double[] Values1 { get; set; }
-    public double[] Values2 { get; set; }
     
     public ObservableCollection<ISeries> Series { get; } = [];
     public string[] Dates { get; set; }
-    public string[] Labels { get; set; }
-
+    public string[] AppNames { get; set; }
+    public double[] TimeBeingUsed { get; set; } 
+    public double[] value2 {get; set;} 
+    
     public Func<double, string> Labeler { get; set; } =
             value => value.ToString(CultureInfo.InvariantCulture);
+    public Func<ChartPoint, string> TopAppsTooltipFormatter => point =>
+    {
+        int  i = point.Index;
+        TimeSpan duration = TimeSpan.FromSeconds(TimeBeingUsed[i]);
+        double hours = Math.Round(duration.TotalHours, 2);
+        double min = Math.Round(duration.TotalMinutes, 2);
+        return $"{hours}H : {min}M";
+    };
 
     [ObservableProperty] private int _totalAppOpened;
     [ObservableProperty] private string _totalHourUsed = String.Empty;
-    [ObservableProperty] private string _highestUsage = String.Empty;
-
+    [ObservableProperty] private string _highestAppUsage = String.Empty;
+    
+    // This Function gets the top five most used app
+    // ? This function Converts it's app history into minutes so don't worry don't touch it check: 85:70
+    
+    
+    // ! the top 5 app doesn't update
     private void GetTopFiveAppData() 
     {
         string date = DateTime.Now.ToString("yyyy-MM-dd");
@@ -73,15 +87,17 @@ public partial class ActivityPageViewModel: PageViewModel
             if (!string.Equals(name, "Total", StringComparison.OrdinalIgnoreCase)) 
                 todaysAppUsage[name] = todaysAppUsage.GetValueOrDefault(name) + upTime;
         }
+        
         IEnumerable<KeyValuePair<string, TimeSpan>> fiveMostUsedApps = todaysAppUsage.Where(k => 
             !string.Equals(k.Key, "Total", StringComparison.OrdinalIgnoreCase)).OrderByDescending(k => k.Value).Take(6);
 
-        KeyValuePair<string, TimeSpan>[] keyValuePairs = fiveMostUsedApps as KeyValuePair<string, TimeSpan>[] ?? fiveMostUsedApps.ToArray();
-        Labels = keyValuePairs.Select(k => k.Key).ToArray();
-        Values1 = keyValuePairs.Select(x => Math.Round(x.Value.TotalMinutes, 2)).ToArray();
-        Values2 = new double[Values1.Length];
+        // Here the function calls the variable
+        AppNames = fiveMostUsedApps.Select(k => k.Key).ToArray();
+        TimeBeingUsed = fiveMostUsedApps.Select(x => Math.Round(x.Value.TotalMinutes, 2)).ToArray();
+        value2 = new double[TimeBeingUsed.Length];
     }
     
+    // This function get the system summery: Total Opened apps, Peak App Usage and Total Hour of pc use
     private void ActivitySummeryProvider()
     {
         IReadOnlyDictionary<string, TimeSpan> processes = _appTracker.GetTrackedProcesses();
@@ -92,7 +108,7 @@ public partial class ActivityPageViewModel: PageViewModel
             _appActivityHistory.GetAppActivitieHistory();
 
         string appName = String.Empty;
-        TimeSpan highestTime = default;
+        TimeSpan mostUsedApp = default;
         foreach(var (_, infos) in appUsagesHistory)
         {
             foreach (var (name, upTime) in infos)
@@ -102,17 +118,19 @@ public partial class ActivityPageViewModel: PageViewModel
                     TotalHourUsed = $"{Math.Round(upTime.TotalHours)}H:{Math.Round(upTime.TotalMinutes, 2)}M:{Math.Round(upTime.TotalSeconds, 2)}S";
                 }
                 
-                if (upTime >= highestTime && !string.Equals(name, "Total", StringComparison.OrdinalIgnoreCase))
+                if (upTime >= mostUsedApp && !string.Equals(name, "Total", StringComparison.OrdinalIgnoreCase))
                 {
                     appName =  name;
-                    highestTime = upTime;
+                    mostUsedApp = upTime;
                 }
             }
         }
-        HighestUsage = $"{appName}: {Math.Round(highestTime.TotalHours, 2)}H :{Math.Round(highestTime.TotalMinutes, 2)}M :{Math.Round(highestTime.TotalSeconds,2 )}S";
+        HighestAppUsage = $"{appName}: {Math.Round(mostUsedApp.TotalHours, 2)}H :{Math.Round(mostUsedApp.TotalMinutes, 2)}M :{Math.Round(mostUsedApp.TotalSeconds, 2)}S";
         
     }
     
+    
+    // This function gets All the past users app activity data
     private void GetAppHistory()
     {
         Dictionary<string, Dictionary<string, TimeSpan>> appPastUsages =
@@ -130,7 +148,7 @@ public partial class ActivityPageViewModel: PageViewModel
         
             foreach (string appName in appNames)
             {
-                // One entry per date in Dates
+                // One entry per date in Dates and convert it to array
                 int[] valuesByDate = Dates.Select(date =>
                 {
                     if (appPastUsages.TryGetValue(date, out var dayApps) &&
@@ -152,6 +170,8 @@ public partial class ActivityPageViewModel: PageViewModel
             }
     }
 
+    
+    // This function only job is to show which app is used the most in current session
     public void GetAppUptimes()
     {
         List<PiesData> data = [];
