@@ -37,14 +37,15 @@ public class AppTracker: IAppTracker
     
     public void BeginTracking(CancellationTokenSource cancellationToken)
     {
-        _trackTime = TrackAppUptime(cancellationToken.Token);
+        _trackTime = RecordAppFocusTime(cancellationToken.Token);
     }
     
-    private async Task TrackAppUptime(CancellationToken cancellationToken)
+    // Records every app time focus time every second
+    private async Task RecordAppFocusTime(CancellationToken cancellationToken)
     {
         /*
          * <Summery>
-         * Gets how much time an app is being used which is in focus
+         * Gets how much time an app is being used which is in focus 
          * </Summery>
          */
         
@@ -83,12 +84,11 @@ public class AppTracker: IAppTracker
                         }
                     }
                     catch (OperationCanceledException)
-                    {
-                        // Expected during shutdown.
+                    { // Expected during shutdown.
                     }
                     catch (Exception ex)
                     {
-                        ErrorLogger.systemErrorLogger(ex, nameof(TrackAppUptime));
+                        ErrorLogger.systemErrorLogger(ex, nameof(RecordAppFocusTime));
                     }
                 }
             }
@@ -99,6 +99,7 @@ public class AppTracker: IAppTracker
         }
     }
 
+    // Writes app focus time recorded data every 30 seconds
     public async Task WriteActivityData(CancellationToken cancellationToken)
     {
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(30));

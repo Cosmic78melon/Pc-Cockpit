@@ -45,15 +45,12 @@ public class PcDataAndActivityLoggers
             // Recalculate total usage for this date
             usageData[date]["Total"] = usageData[date].Where(x => x.Key != "Total").Sum(x => x.Value);
 
-            lock (GlobalAppData._sync)
-            {
-                string json = JsonSerializer.Serialize(
-                    usageData,
-                    new JsonSerializerOptions { WriteIndented = true }
-                );
-                
-                File.WriteAllText(GlobalAppData.AppActivityUsageLogAddress, json);
-            }
+            string json = JsonSerializer.Serialize(
+                usageData,
+                new JsonSerializerOptions { WriteIndented = true }
+            );
+            
+            File.WriteAllText(GlobalAppData.AppActivityUsageLogAddress, json);
         }
         catch (Exception ex)
         {

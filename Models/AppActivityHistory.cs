@@ -15,8 +15,7 @@ public class AppActivityHistory: IAppActivityHistory
         {
             if (!File.Exists(GlobalAppData.AppActivityUsageLogAddress))
                 return new Dictionary<string, Dictionary<string, TimeSpan>>();
-
-
+            
             lock(GlobalAppData._sync)
             {
                 string jsonString = File.ReadAllText(GlobalAppData.AppActivityUsageLogAddress);

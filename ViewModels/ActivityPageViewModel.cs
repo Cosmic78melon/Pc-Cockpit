@@ -85,14 +85,8 @@ public partial class ActivityPageViewModel: PageViewModel
     private void ActivitySummeryProvider()
     {
         IReadOnlyDictionary<string, TimeSpan> processes = _appTracker.GetTrackedProcesses();
-        if (TotalAppOpened <= 0)
-        {
-            TotalAppOpened = 0;
-        }
-        else
-        {
-            TotalAppOpened = processes.Count -1;
-        }
+        TotalAppOpened = processes.Count;
+        if (TotalAppOpened <= 0) TotalAppOpened = 0;
         
         Dictionary<string, Dictionary<string, TimeSpan>> appUsagesHistory =
             _appActivityHistory.GetAppActivitieHistory();
