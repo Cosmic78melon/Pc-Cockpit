@@ -193,7 +193,7 @@
                             <TextBlock Foreground="{DynamicResource LightGrayColor}" Text="Most used Apps" />
                             <TextBlock
                                 Foreground="White"
-                                Text="This Gets the current top used apps"
+                                Text="Gets Top 5 Higest Used apps"
                                 TextWrapping="Wrap" />
                         </StackPanel>
                     </Grid>
@@ -217,7 +217,12 @@
                             </lvc:CartesianChart.Series>
 
                             <lvc:CartesianChart.XAxes>
-                                <lvc:XamlAxis AxisName="Top 5 Apps" Labels="{Binding AppNames}" />
+                                <lvc:XamlAxis
+                                    AxisName="Top 5 Apps"
+                                    ForceStepToMin="True"
+                                    Labels="{Binding AppNames}"
+                                    LabelsRotation="-18"
+                                    MinStep="1" />
                             </lvc:CartesianChart.XAxes>
 
                             <lvc:CartesianChart.YAxes>

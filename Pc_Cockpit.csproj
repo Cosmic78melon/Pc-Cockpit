@@ -7,7 +7,7 @@
         <ApplicationManifest>app.manifest</ApplicationManifest>
         <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
         
-        <Version>0.2.12</Version>
+        <Version>0.2.14</Version>
     </PropertyGroup>
 
     <ItemGroup>

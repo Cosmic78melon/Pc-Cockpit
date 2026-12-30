@@ -13,14 +13,17 @@ using Tmds.DBus.Protocol;
 
 namespace Pc_Cockpit.ViewModels;
 
+//-----------------------------------------------------------------------------------------------------------||--------------------------------------------------------------------------------
 public class CDriveStorageChart(string name, double value)
 {
     public string Name { get; set; } = name;
     public double[] Values { get; set; } = [value];
 }
 
+//-----------------------------------------------------------------------------------------------------------||--------------------------------------------------------------------------------
 public partial class HomePageViewModel: PageViewModel
 {
+    
     private readonly CancellationTokenSource _cts = new();
     private CancellationTokenSource? _pollingCts;
     
@@ -54,11 +57,14 @@ public partial class HomePageViewModel: PageViewModel
     
     [ObservableProperty] private double _minLimit;
     [ObservableProperty] private double _maxLimit;
+    private static readonly int maxLim = -60;
     
     public static double CDriveSpaceLeft;
     [ObservableProperty] private static double _totalCdrive;
     [ObservableProperty] private ObservableCollection<CDriveStorageChart> _data = new(); 
     
+    //-----------------------------------------------------------------------------------------------------------||--------------------------------------------------------------------------------
+    // Chart Data's like: total drive space left and avalaible space etc.
     public class ChartData
     {
         public List<string> DriveNames { get; set; } = [];
@@ -66,11 +72,13 @@ public partial class HomePageViewModel: PageViewModel
         public double[] AvailableDriveStorage { get; set; } = [];
         public double[] TotalDriveStorage { get; set; } = [];
     }
+    //-----------------------------------------------------------------------------------------------------------||--------------------------------------------------------------------------------
     public ObservableCollection<ChartData> DriveChart { get; set; } = [];
 
     public ObservableCollection<string> NetworkSpeedTypes {get; set;} = ["Download Speed","Upload Speed"];
     [ObservableProperty] private string _selectedNetworkSpeedType;
     
+    //-----------------------------------------------------------------------------------------------------------||--------------------------------------------------------------------------------
     public HomePageViewModel(ISystemDataProvider systemDataProvider, ISystemInformationProvider systemInformationProvider,IGpuDataModels gpuDataModels, INetworkDataModels networkDataModels)
     {
         PageNames = PageNames.Home;
@@ -93,14 +101,20 @@ public partial class HomePageViewModel: PageViewModel
         DriveDataGetter();
     }
     
+    //-----------------------------------------------------------------------------------------------------------||--------------------------------------------------------------------------------
+    //-----------------------------------------------------------------------------------------------------------||--------------------------------------------------------------------------------
+    // Checks if the users has changed the network if yes then restarts the polling and gathers daa again 
     partial void OnSelectedNetworkSpeedTypeChanged(string? value)
     {
         if (!string.IsNullOrEmpty(value))
             _ = RestartPollingLoopAsync(value);
     }
     
+    // Checks if result has a value or not if yes then result or else 0
     public DateTime UpTimeData => DateTime.TryParse(UpTime, out var result) ? result : Convert.ToDateTime(0);
     
+    //-----------------------------------------------------------------------------------------------------------||--------------------------------------------------------------------------------
+    // Starts the Data polling from system and collects data every second
     public async Task StartPollingLoopAsync(CancellationToken cancellationToken, string netType)
     {
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
@@ -118,10 +132,12 @@ public partial class HomePageViewModel: PageViewModel
                 {
                     lock (Sync)
                     {
+                        // Adds limit to the graph of about 30 seconds
                         var now = DateTime.Now;
-                        MinLimit = now.AddSeconds(-30).Ticks;
+                        MinLimit = now.AddSeconds(maxLim).Ticks;
                         MaxLimit = now.Ticks;
-
+                        
+                        // Displays the data here 
                         DisplayCpuData = UpdateDataList(cpuTask.Result, CpuLoadData, now);
                         DisplayGpuData = UpdateDataList(gpuTask.Result, GpuLoadData, now);
                         DisplayRamData = UpdateDataList(ramTask.Result, RamLoadData, now);
@@ -138,8 +154,11 @@ public partial class HomePageViewModel: PageViewModel
         }
     }
     
+    //-----------------------------------------------------------------------------------------------------------||--------------------------------------------------------------------------------
+    // This is polling lock and this syncs the data again so nothing breaks
     private readonly object _pollingLock = new();
-
+    
+    // This the function that restarts the polling so network and other graph can change there data without destroying there data
     public async Task RestartPollingLoopAsync(string netType)
     {
         CancellationToken token;
@@ -164,9 +183,11 @@ public partial class HomePageViewModel: PageViewModel
         _ = StartPollingLoopAsync(token, netType);
     }
     
+    //-----------------------------------------------------------------------------------------------------------||--------------------------------------------------------------------------------
+    // Gets C Drives data every 30 minutes and updates it
     public async Task CdriveDataUpdateLoopAsync(CancellationToken cancellationToken)
     {
-        var timer = new PeriodicTimer(TimeSpan.FromMinutes(10));
+        var timer = new PeriodicTimer(TimeSpan.FromMinutes(30));
         try
         {
             do
@@ -190,6 +211,8 @@ public partial class HomePageViewModel: PageViewModel
         }
     }
 
+    //-----------------------------------------------------------------------------------------------------------||--------------------------------------------------------------------------------
+    // Gets all info's about drive like how many drive there are and how much space I left in each of them
     private void DriveDataGetter()
     {
         var driveDatas = _systemDataProvider.GetDriveInfo();
@@ -209,6 +232,8 @@ public partial class HomePageViewModel: PageViewModel
             totalValues.Add(total);
         }
 
+        
+        // Updates the chart 
         DriveChart =
         [
             new ChartData
@@ -221,9 +246,11 @@ public partial class HomePageViewModel: PageViewModel
         ];
     }
     
+    //-----------------------------------------------------------------------------------------------------------||--------------------------------------------------------------------------------
+    // Updates The Uptime data every 930 milliseconds. 70 milliseconds faster because so when the data updates the data doesn't get older that's why
     public async Task UpTimeDataUpdateLoopAsync(CancellationToken cancellationToken)
     {
-        var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(900));
+        var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(930));
         try
         {
             while (await timer.WaitForNextTickAsync(cancellationToken))
@@ -242,30 +269,34 @@ public partial class HomePageViewModel: PageViewModel
         }
     }
     
+    // Separator adds a 5 to 30 second data limit to the graph
     private static double[] GetSeparators()
     {
         var now = DateTime.Now;
+        int steps = -maxLim / 5;
+        double[] seper = new double[steps + 2];
 
-        return
-        [
-            now.AddSeconds(-30).Ticks,
-            now.AddSeconds(-25).Ticks,
-            now.AddSeconds(-20).Ticks,
-            now.AddSeconds(-15).Ticks,
-            now.AddSeconds(-10).Ticks,
-            now.AddSeconds(-5).Ticks,
-            now.Ticks
-        ];
+        seper[0] = now.AddSeconds(maxLim).Ticks;
+        for (int i = 0; i <= steps; i++)
+        {
+            seper[i + 1] = now.AddSeconds(maxLim + i * 5).Ticks;
+        }
+
+        return seper;
     }
+    
+    //  Formats the graph to say now 5 seconds ago or now etc.
     private static string Formatter(DateTime date)
     {
         double secsAgo = (DateTime.Now - date).TotalSeconds;
-        return secsAgo < 1 ? "now" : $"{secsAgo:N0}s ago";
+        return secsAgo < 1 ? "now" : $"{secsAgo:N0}";
     }
+    //-----------------------------------------------------------------------------------------------------------||--------------------------------------------------------------------------------
+    // There is a list that gets updated and when the list gets full old data gets kicked out and the whole array gets drawn
     private static string UpdateDataList( ref readonly double data, ObservableCollection<DateTimePoint> dataArray,ref readonly DateTime now, bool shouldPercent = true)
     {
         dataArray.Add(new DateTimePoint(now, data));
-        if (dataArray.Count >= 40) dataArray.RemoveAt(0);
+        if (dataArray.Count >= 60) dataArray.RemoveAt(0);
         if (shouldPercent)
         {
             return $"{data.ToString("F")}%";
